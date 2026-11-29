@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Cost Estimate and Gross Off Calculator V-1.10</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS (xlsx) CDN for real MS Excel (.xlsx) generation -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Inter & Hind Siliguri for clean English + Bengali typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .font-bengali {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Keep native up/down spinner arrows always visible and accessible */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+        /* Print Styles for Official Estimate Sheet */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            html, body {
+                display: block !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 9pt !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            /* Ensure non-print headers, sections, and containers collapse completely so page 1 is never blank */
+            .no-print,
+            header.no-print,
+            section.no-print,
+            div.no-print,
+            th.no-print,
+            td.no-print,
+            button.no-print {
+                display: none !important;
+                height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            main {
+                display: block !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #schedule-section {
+                display: block !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            #schedule-table-wrapper:not(.hidden) {
+                display: block !important;
+                height: auto !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .print-only.print-header-block {
+                display: block !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+                margin-top: 0 !important;
+                margin-bottom: 8px !important;
+                padding-bottom: 6px !important;
+                border-bottom: 1.5px solid #1e293b !important;
+            }
+            .print-table {
+                width: 100% !important;
+                table-layout: auto !important;
+                border-collapse: collapse !important;
+                font-size: 8.5pt !important;
+                margin-top: 4px !important;
+            }
+            .print-table thead {
+                display: table-header-group !important;
+            }
+            .print-table tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .print-table th,
+            .print-table td {
+                padding: 4px 5px !important;
+                border: 1px solid #cbd5e1 !important;
+                white-space: nowrap;
+            }
+            .print-table td.desc-col {
+                white-space: normal !important;
+                min-width: 110px;
+            }
+            .grand-total-row {
+                background-color: #0f172a !important;
+                color: #ffffff !important;
+                font-weight: 700 !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .grand-total-row td {
+                border-color: #334155 !important;
+            }
+            .print-footer-block {
+                display: block !important;
+                margin-top: 10px !important;
+                padding-top: 6px !important;
+                border-top: 1px solid #cbd5e1 !important;
+                font-size: 8pt !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex items-center justify-center p-2 bg-indigo-600 rounded-xl shadow-inner">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                                Official Cost Estimate and Gross Off Calculator
+                            </h1>
+                            <div class="mt-1.5 text-xs sm:text-sm text-indigo-200 leading-snug border-l-2 border-indigo-400 pl-2.5">
+                                <p class="font-semibold text-white">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
+                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.10</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Global Controls: Decimal Precision & Reset Only -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/80">
+                    <!-- Decimal Toggle -->
+                    <div class="flex items-center bg-slate-900/90 rounded-lg p-0.5 border border-slate-700 text-xs">
+                        <button type="button" id="dec-3-btn" onclick="setDecimalPlaces(3)" class="px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white transition">
+                            3 Decimals
+                        </button>
+                        <button type="button" id="dec-2-btn" onclick="setDecimalPlaces(2)" class="px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition">
+                            2 Decimals
+                        </button>
+                    </div>
+
+                    <!-- Reset Button -->
+                    <button type="button" onclick="resetDefaults()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-100 transition active:scale-95" title="Reset all inputs to default">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print-Only Official Header -->
+    <div class="hidden print-only print-header-block">
+        <div class="flex justify-between items-start gap-4">
+            <div>
+                <h1 class="text-base font-bold tracking-tight text-slate-900">Official Cost Estimate and Gross Off Calculator</h1>
+                <p class="text-[11px] text-slate-700 font-bengali mt-0.5">প্রাক্কলিত দর ও মোট ব্যয় বিবরণী (BOQ Estimate Schedule — ভ্যাট, আইটি, প্রফিট ও ওভারহেড + অন্যান্যসহ)</p>
+            </div>
+            <div class="text-right text-[11px] text-slate-700 leading-snug shrink-0">
+                <p class="font-bold text-slate-900">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
+                <p class="font-medium text-slate-800">Bangladesh Railway</p>
+                <p class="font-mono text-[10px] text-slate-600">V-1.10 <span class="mx-1">|</span> <span id="print-date"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Quick Answer / Formula Explainer Banner -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+                        <span>Forward Gross-Up &amp; Reverse Gross-Off Estimator</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 font-bengali leading-relaxed">
+                        বাম পাশের ক্যালকুলেটরে <strong>Basic Cost</strong> থেকে মোট প্রাক্কলিত ব্যয় (Gross Estimate) বের করুন এবং তালিকায় যোগ করুন। আর ডান পাশের রিভার্স ক্যালকুলেটরে সরাসরি <strong>প্রাক্কলিত ব্যয় (Gross Estimate)</strong> ইনপুট দিয়ে ভ্যাট-আইটি, প্রফিট ও ওভারহেড বাদ দিয়ে মূল <strong>Basic Cost</strong> যাচাই করুন।
+                    </p>
+                </div>
+                <div class="flex flex-wrap sm:flex-nowrap gap-3 shrink-0">
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl px-4 py-2.5">
+                        <div class="text-[11px] font-semibold text-emerald-700 uppercase">Forward Effective Markup</div>
+                        <div class="text-sm font-bold text-emerald-950 font-bengali mt-0.5">বেসিক কস্টের ওপর <span id="banner-forward-markup" class="text-emerald-700 underline decoration-2">+38.824%</span> যোগ হবে</div>
+                    </div>
+                    <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl px-4 py-2.5">
+                        <div class="text-[11px] font-semibold text-indigo-700 uppercase">Reverse Basic Ratio</div>
+                        <div class="text-sm font-bold text-indigo-950 font-bengali mt-0.5">প্রাক্কলিত ব্যয়ের <span id="banner-reverse-ratio" class="text-indigo-700 underline decoration-2">72.034%</span> হলো Basic Cost</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dual Side-by-Side Calculators: LEFT (Forward Estimator) vs RIGHT (Reverse Gross-Off Calculator) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 no-print">
+
+            <!-- ============================================================ -->
+            <!-- LEFT SECTION: GOODS / WORKS (Basic Cost -> Gross Estimate)   -->
+            <!-- ============================================================ -->
+            <div class="bg-white rounded-2xl shadow-md border-2 border-emerald-500/30 overflow-hidden flex flex-col">
+                <!-- Card Header -->
+                <div class="bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white/15 rounded-xl backdrop-blur-sm">
+                            <svg class="w-6 h-6 text-emerald-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200 block">Forward Estimator • Basic → Gross</span>
+                            <h3 class="text-lg font-bold font-bengali leading-tight">Goods / Works (প্রাক্কলিত ব্যয় নির্ণয়)</h3>
+                        </div>
+                    </div>
+                    <!-- Quick VAT Preset Pills -->
+                    <div class="flex items-center gap-1 bg-emerald-950/50 p-1 rounded-xl border border-emerald-400/30 shrink-0">
+                        <button type="button" onclick="setFwdTaxPreset(15)" id="fwd-preset-15" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white transition" title="Set VAT+AIT to 15% (Goods)">
+                            Goods 15%
+                        </button>
+                        <button type="button" onclick="setFwdTaxPreset(20)" id="fwd-preset-20" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition" title="Set VAT+AIT to 20% (Works)">
+                            Works 20%
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-5 sm:p-6 space-y-5 flex-grow flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <!-- Primary Input: Basic Cost & Quantity -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50/60 p-4 rounded-xl border border-emerald-200/80">
+                            <div class="sm:col-span-2">
+                                <label for="fwd-basic" class="block text-xs font-bold text-emerald-950 uppercase tracking-wide mb-1 font-bengali">
+                                    Basic Cost / বাজারমূল্য (Tk) *
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-emerald-700 font-bold">৳</span>
+                                    <input type="number" id="fwd-basic" value="100" min="0" step="any"
+                                        oninput="calculateForward()"
+                                        class="no-wheel w-full pl-8 pr-3 py-2.5 text-lg font-bold text-slate-900 bg-white border-2 border-emerald-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-sm"
+                                        placeholder="100">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="fwd-qty" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1 font-bengali">
+                                    Quantity (পরিমাণ)
+                                </label>
+                                <input type="number" id="fwd-qty" value="1" min="0.001" step="any"
+                                    oninput="calculateForward()"
+                                    class="no-wheel w-full px-3 py-2.5 text-lg font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Percentage Parameters Grid -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label for="fwd-profit" class="block text-[11px] font-semibold text-slate-600 mb-1 font-bengali">
+                                    Profit / প্রফিট (%)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="fwd-profit" value="10" min="0" max="100" step="any"
+                                        oninput="calculateForward()"
+                                        class="no-wheel w-full pl-3 pr-7 py-2 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <span class="absolute inset-y-0 right-2.5 flex items-center text-slate-400 text-xs font-bold pointer-events-none">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="fwd-overhead" class="block text-[11px] font-semibold text-slate-600 mb-1 font-bengali">
+                                    ওভারহেড + অন্যান্য (%)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="fwd-overhead" value="8" min="0" max="100" step="any"
+                                        oninput="calculateForward()"
+                                        class="no-wheel w-full pl-3 pr-7 py-2 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <span class="absolute inset-y-0 right-2.5 flex items-center text-slate-400 text-xs font-bold pointer-events-none">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="fwd-tax" class="block text-[11px] font-semibold text-rose-700 mb-1 font-bengali">
+                                    VAT + AIT (%)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="fwd-tax" value="15" min="0" max="99.9" step="any"
+                                        oninput="calculateForward()"
+                                        class="no-wheel w-full pl-3 pr-7 py-2 text-sm font-bold text-rose-700 bg-rose-50/60 border border-rose-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                    <span class="absolute inset-y-0 right-2.5 flex items-center text-rose-400 text-xs font-bold pointer-events-none">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Key Answer Highlight Box: Effective Markup % on Basic Cost -->
+                        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-xl p-4 text-white shadow-sm">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-medium text-emerald-100 font-bengali">
+                                        বেসিক কস্টের ওপর মোট যত শতাংশ (%) যোগ করতে হবে:
+                                    </p>
+                                    <div class="flex items-baseline gap-2 mt-1">
+                                        <span id="fwd-effective-pct" class="text-2xl sm:text-3xl font-extrabold tracking-tight">+38.824%</span>
+                                        <span class="text-xs text-emerald-200 font-medium">(Effective Markup)</span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="copyText('fwd-effective-pct', 'Effective Markup %')" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="Copy Markup %">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-emerald-100/90 mt-1.5 font-bengali">
+                                অর্থাৎ, <span id="fwd-explain-basic">100.000</span> টাকার সাথে <span id="fwd-explain-added" class="font-bold underline">38.824</span> টাকা যোগ করলে ভ্যাট-ট্যাক্স কাটার পরও ঠিকাদারের <span id="fwd-explain-net" class="font-bold">118.000</span> টাকা টিকবে।
+                            </p>
+                        </div>
+
+                        <!-- Step-by-Step Calculation Breakdown -->
+                        <div class="bg-slate-50 rounded-xl border border-slate-200/90 divide-y divide-slate-200 text-sm">
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">১. বেসিক কস্ট (Basic Cost):</span>
+                                <span id="fwd-res-basic" class="font-semibold text-slate-800 font-mono">100.000</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">২. ঠিকাদারের প্রফিট (<span id="fwd-lbl-profit">10</span>%):</span>
+                                <span id="fwd-res-profit" class="font-semibold text-slate-800 font-mono">+ 10.000</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">৩. ওভারহেড + অন্যান্য (<span id="fwd-lbl-overhead">8</span>%):</span>
+                                <span id="fwd-res-overhead" class="font-semibold text-slate-800 font-mono">+ 8.000</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center bg-emerald-50/70">
+                                <span class="font-bold text-emerald-950 font-bengali">৪. নিট প্রাপ্য মূল্য (ভ্যাট-ট্যাক্স বাদে):</span>
+                                <span id="fwd-res-net" class="font-bold text-emerald-900 font-mono">118.000</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">৫. সরকারি ভ্যাট ও আইটি সংযোজন (<span id="fwd-lbl-tax">15</span>% Gross-up):</span>
+                                <span id="fwd-res-tax-added" class="font-semibold text-rose-600 font-mono">+ 20.824</span>
+                            </div>
+                            <div class="px-4 py-3.5 flex justify-between items-center bg-slate-900 text-white rounded-b-xl">
+                                <div>
+                                    <span class="font-bold text-sm block font-bengali">সর্বমোট প্রাক্কলিত মূল্য (Gross Estimate)</span>
+                                    <span class="text-[11px] text-slate-400" id="fwd-qty-subtext">Unit Rate (Qty: 1)</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="fwd-res-gross" class="text-xl font-extrabold text-emerald-400 font-mono">138.824</span>
+                                    <button type="button" onclick="copyText('fwd-res-gross', 'Gross Estimate')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Copy Gross Amount">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Audit / Verification Box -->
+                        <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1.5">
+                            <div class="flex items-center justify-between font-bold text-emerald-900">
+                                <span class="flex items-center gap-1.5 font-bengali">
+                                    <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    হিসাব যাচাইকরণ (Deduction Verification):
+                                </span>
+                                <span class="px-2 py-0.5 bg-emerald-200/80 text-emerald-900 rounded-md font-semibold">Verified ✓</span>
+                            </div>
+                            <div class="flex justify-between text-slate-700 pt-1">
+                                <span class="font-bengali">মোট বিল (<span id="fwd-audit-gross">138.824</span>) থেকে <span id="fwd-audit-tax-pct">15</span>% কর্তন:</span>
+                                <span id="fwd-audit-deducted" class="font-mono font-semibold text-rose-600">- 20.824</span>
+                            </div>
+                            <div class="flex justify-between font-bold text-emerald-950 border-t border-emerald-200/80 pt-1">
+                                <span class="font-bengali">কর্তনের পর ঠিকাদারের হাতে অবশিষ্ট নিট টাকা:</span>
+                                <span id="fwd-audit-remaining" class="font-mono text-sm text-emerald-700">118.000 ৳</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add to BOQ Table Action (ONLY on Left Card) -->
+                    <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="fwd-item-name" placeholder="আইটেমের নাম লিখুন (যেমন: Electrical Cable / Repair Works)"
+                            class="flex-grow px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
+                        <button type="button" onclick="addToSchedule()"
+                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition active:scale-95 shrink-0 font-bengali">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            তালিকায় যোগ করুন
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- RIGHT SECTION: REVERSE GROSS-OFF (Gross Estimate -> Basic)   -->
+            <!-- ============================================================ -->
+            <div class="bg-white rounded-2xl shadow-md border-2 border-indigo-500/30 overflow-hidden flex flex-col">
+                <!-- Card Header -->
+                <div class="bg-gradient-to-r from-indigo-700 to-blue-700 px-5 py-4 text-white flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white/15 rounded-xl backdrop-blur-sm">
+                            <svg class="w-6 h-6 text-indigo-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200 block">Reverse Calculator • Gross → Basic</span>
+                            <h3 class="text-lg font-bold font-bengali leading-tight">Gross-Off (প্রাক্কলিত ব্যয় থেকে বেসিক কস্ট)</h3>
+                        </div>
+                    </div>
+                    <!-- Quick VAT Preset Pills -->
+                    <div class="flex items-center gap-1 bg-indigo-950/50 p-1 rounded-xl border border-indigo-400/30 shrink-0">
+                        <button type="button" onclick="setRevTaxPreset(15)" id="rev-preset-15" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition" title="Set VAT+AIT to 15% (Goods)">
+                            Goods 15%
+                        </button>
+                        <button type="button" onclick="setRevTaxPreset(20)" id="rev-preset-20" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-indigo-200 hover:text-white transition" title="Set VAT+AIT to 20% (Works)">
+                            Works 20%
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card Body (No "Add to Schedule" button on Right Card) -->
+                <div class="p-5 sm:p-6 space-y-5 flex-grow flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <!-- Primary Input: Gross Estimate & Quantity -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-indigo-50/60 p-4 rounded-xl border border-indigo-200/80">
+                            <div class="sm:col-span-2">
+                                <label for="rev-gross" class="block text-xs font-bold text-indigo-950 uppercase tracking-wide mb-1 font-bengali">
+                                    প্রাক্কলিত ব্যয় / Gross Estimate (Tk) *
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-indigo-700 font-bold">৳</span>
+                                    <input type="number" id="rev-gross" value="138.824" min="0" step="any"
+                                        oninput="calculateReverse()"
+                                        class="no-wheel w-full pl-8 pr-3 py-2.5 text-lg font-bold text-slate-900 bg-white border-2 border-indigo-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-sm"
+                                        placeholder="138.824">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="rev-qty" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1 font-bengali">
+                                    Quantity (পরিমাণ)
+                                </label>
+                                <input type="number" id="rev-qty" value="1" min="0.001" step="any"
+                                    oninput="calculateReverse()"
+                                    class="no-wheel w-full px-3 py-2.5 text-lg font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Percentage Parameters Grid -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label for="rev-profit" class="block text-[11px] font-semibold text-slate-600 mb-1 font-bengali">
+                                    Profit / প্রফিট (%)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="rev-profit" value="10" min="0" max="100" step="any"
+                                        oninput="calculateReverse()"
+                                        class="no-wheel w-full pl-3 pr-7 py-2 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <span class="absolute inset-y-0 right-2.5 flex items-center text-slate-400 text-xs font-bold pointer-events-none">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="rev-overhead" class="block text-[11px] font-semibold text-slate-600 mb-1 font-bengali">
+                                    ওভারহেড + অন্যান্য (%)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="rev-overhead" value="8" min="0" max="100" step="any"
+                                        oninput="calculateReverse()"
+                                        class="no-wheel w-full pl-3 pr-7 py-2 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <span class="absolute inset-y-0 right-2.5 flex items-center text-slate-400 text-xs font-bold pointer-events-none">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="rev-tax" class="block text-[11px] font-semibold text-rose-700 mb-1 font-bengali">
+                                    VAT + AIT (%)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="rev-tax" value="15" min="0" max="99.9" step="any"
+                                        oninput="calculateReverse()"
+                                        class="no-wheel w-full pl-3 pr-7 py-2 text-sm font-bold text-rose-700 bg-rose-50/60 border border-rose-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                    <span class="absolute inset-y-0 right-2.5 flex items-center text-rose-400 text-xs font-bold pointer-events-none">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Key Answer Highlight Box: Extracted Basic Cost -->
+                        <div class="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-xl p-4 text-white shadow-sm">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-medium text-indigo-100 font-bengali">
+                                        ভ্যাট-আইটি, প্রফিট ও ওভারহেড বাদে প্রকৃত Basic Cost:
+                                    </p>
+                                    <div class="flex items-baseline gap-2 mt-1">
+                                        <span id="rev-highlight-basic" class="text-2xl sm:text-3xl font-extrabold tracking-tight">100.000 ৳</span>
+                                        <span class="text-xs text-indigo-200 font-medium" id="rev-basic-pct-tag">(72.034% of Gross)</span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="copyText('rev-res-basic', 'Extracted Basic Cost')" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="Copy Extracted Basic Cost">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-indigo-100/90 mt-1.5 font-bengali">
+                                অর্থাৎ, <span id="rev-explain-gross">138.824</span> টাকার প্রাক্কলিত ব্যয় থেকে ভ্যাট-ট্যাক্স ও ১৮% মার্জিন বাদ দিলে মূল বাজারদর দাঁড়ায় <span id="rev-explain-basic" class="font-bold underline">100.000</span> টাকা।
+                            </p>
+                        </div>
+
+                        <!-- Step-by-Step Reverse Breakdown -->
+                        <div class="bg-slate-50 rounded-xl border border-slate-200/90 divide-y divide-slate-200 text-sm">
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">১. প্রদত্ত প্রাক্কলিত ব্যয় (Gross Estimate):</span>
+                                <span id="rev-res-gross" class="font-semibold text-slate-800 font-mono">138.824</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">২. সরকারি ভ্যাট ও আইটি কর্তন (<span id="rev-lbl-tax">15</span>%):</span>
+                                <span id="rev-res-tax-deducted" class="font-semibold text-rose-600 font-mono">- 20.824</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center bg-indigo-50/70">
+                                <span class="font-bold text-indigo-950 font-bengali">৩. ঠিকাদারের নিট প্রাপ্য মূল্য (Net Receivable):</span>
+                                <span id="rev-res-net" class="font-bold text-indigo-900 font-mono">118.000</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">৪. ঠিকাদারের প্রফিট অংশ (<span id="rev-lbl-profit">10</span>% on Basic):</span>
+                                <span id="rev-res-profit" class="font-semibold text-slate-700 font-mono">- 10.000</span>
+                            </div>
+                            <div class="px-4 py-2.5 flex justify-between items-center">
+                                <span class="text-slate-600 font-bengali">৫. ওভারহেড + অন্যান্য অংশ (<span id="rev-lbl-overhead">8</span>% on Basic):</span>
+                                <span id="rev-res-overhead" class="font-semibold text-slate-700 font-mono">- 8.000</span>
+                            </div>
+                            <div class="px-4 py-3.5 flex justify-between items-center bg-slate-900 text-white rounded-b-xl">
+                                <div>
+                                    <span class="font-bold text-sm block font-bengali">প্রকৃত বেসিক কস্ট (Extracted Basic Cost)</span>
+                                    <span class="text-[11px] text-slate-400" id="rev-qty-subtext">Unit Basic Rate (Qty: 1)</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="rev-res-basic" class="text-xl font-extrabold text-indigo-400 font-mono">100.000</span>
+                                    <button type="button" onclick="copyText('rev-res-basic', 'Basic Cost')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Copy Basic Cost">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reverse Verification Box -->
+                        <div class="bg-indigo-50/90 border border-indigo-200 rounded-xl p-3.5 text-xs space-y-1.5">
+                            <div class="flex items-center justify-between font-bold text-indigo-900">
+                                <span class="flex items-center gap-1.5 font-bengali">
+                                    <svg class="w-4 h-4 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    ক্রস-চেক যাচাইকরণ (Forward Cross-Check):
+                                </span>
+                                <span class="px-2 py-0.5 bg-indigo-200/80 text-indigo-900 rounded-md font-semibold">Matched ✓</span>
+                            </div>
+                            <div class="flex justify-between text-slate-700 pt-1">
+                                <span class="font-bengali">Basic (<span id="rev-audit-basic">100.000</span>) + <span id="rev-audit-margin-pct">18</span>% মার্জিন:</span>
+                                <span id="rev-audit-net" class="font-mono font-semibold text-indigo-800">118.000</span>
+                            </div>
+                            <div class="flex justify-between font-bold text-indigo-950 border-t border-indigo-200/80 pt-1">
+                                <span class="font-bengali">Gross-Up করলে পুনরায় প্রাক্কলিত ব্যয়:</span>
+                                <span id="rev-audit-gross-back" class="font-mono text-sm text-indigo-700">138.824 ৳</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SECTION 3: MULTI-ITEM ESTIMATE SCHEDULE / BOQ TABLE     -->
+        <!-- ======================================================= -->
+        <section id="schedule-section" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-800 font-bengali">
+                        প্রাক্কলিত আইটেম তালিকা (Estimate Schedule / BOQ)
+                    </h3>
+                    <p class="text-xs text-slate-500 font-bengali">
+                        বাম পাশের Goods / Works সেকশন থেকে একাধিক আইটেম যোগ করে মোট প্রাক্কলন শিট তৈরি, এক্সেল এক্সপোর্ট ও প্রিন্ট করুন
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" onclick="clearSchedule()" id="clear-schedule-btn" class="hidden px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition">
+                        Clear All
+                    </button>
+                    <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Export to Excel
+                    </button>
+                    <button type="button" onclick="printEstimate()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        Print Estimate Sheet
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="schedule-empty" class="p-8 text-center no-print">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                </div>
+                <p class="text-sm font-medium text-slate-600 font-bengali">এখনও কোনো আইটেম তালিকায় যোগ করা হয়নি।</p>
+                <p class="text-xs text-slate-400 mt-1 font-bengali">উপরের বাম পাশের কার্ডের নিচে আইটেমের নাম লিখে <strong>"তালিকায় যোগ করুন"</strong> বাটনে ক্লিক করুন।</p>
+            </div>
+
+            <!-- Schedule Table -->
+            <div id="schedule-table-wrapper" class="hidden overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm print-table">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200 font-semibold">
+                            <th class="py-3 px-4">SL</th>
+                            <th class="py-3 px-4">Item Description</th>
+                            <th class="py-3 px-4">Category</th>
+                            <th class="py-3 px-4 text-right">Basic Rate</th>
+                            <th class="py-3 px-4 text-right">Qty</th>
+                            <th class="py-3 px-4 text-right">Net Receivable</th>
+                            <th class="py-3 px-4 text-right">Markup %</th>
+                            <th class="py-3 px-4 text-right">VAT+AIT</th>
+                            <th class="py-3 px-4 text-right bg-slate-200/50">Gross Estimate (Tk)</th>
+                            <th class="py-3 px-3 text-center no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="schedule-tbody" class="divide-y divide-slate-200">
+                        <!-- Rows and final Grand Total row injected dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer with Engineering Credit -->
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 lg:px-8 mt-auto print-footer-block">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-bengali">
+                সরকারি ক্রয় প্রাক্কলন (Official Cost Estimate) • Gross-Up &amp; Gross-Off Calculation Tool
+            </p>
+            <p class="font-semibold text-slate-700">
+                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.10</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Application State
+        let decimalPlaces = 3;
+        let scheduleItems = [];
+
+        // Format numbers cleanly to 2 or 3 decimal places
+        function fmt(num) {
+            if (isNaN(num) || !isFinite(num)) return (0).toFixed(decimalPlaces);
+            return Number(num).toFixed(decimalPlaces);
+        }
+
+        // Disable mouse wheel value changes on all number inputs while preserving up/down arrow buttons
+        function disableScrollOnNumberInputs() {
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('wheel', function(e) {
+                    if (document.activeElement === this) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+            });
+        }
+
+        // Toggle between 3 decimals (default e-GP standard) and 2 decimals
+        function setDecimalPlaces(places) {
+            decimalPlaces = places;
+            const btn3 = document.getElementById('dec-3-btn');
+            const btn2 = document.getElementById('dec-2-btn');
+
+            if (places === 3) {
+                btn3.className = 'px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white transition';
+                btn2.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition';
+            } else {
+                btn2.className = 'px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white transition';
+                btn3.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition';
+            }
+            calculateAll();
+            renderSchedule();
+        }
+
+        // Quick VAT+AIT presets on Left Card
+        function setFwdTaxPreset(taxVal) {
+            document.getElementById('fwd-tax').value = taxVal;
+            updatePresetPills('fwd', taxVal);
+            calculateForward();
+        }
+
+        // Quick VAT+AIT presets on Right Card
+        function setRevTaxPreset(taxVal) {
+            document.getElementById('rev-tax').value = taxVal;
+            updatePresetPills('rev', taxVal);
+            calculateReverse();
+        }
+
+        function updatePresetPills(side, taxVal) {
+            const p15 = document.getElementById(`${side}-preset-15`);
+            const p20 = document.getElementById(`${side}-preset-20`);
+            const activeClass = side === 'fwd'
+                ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white transition'
+                : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition';
+            const inactiveClass = side === 'fwd'
+                ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition'
+                : 'px-2 py-0.5 rounded-lg text-[11px] font-bold text-indigo-200 hover:text-white transition';
+
+            p15.className = Number(taxVal) === 15 ? activeClass : inactiveClass;
+            p20.className = Number(taxVal) === 20 ? activeClass : inactiveClass;
+        }
+
+        // ============================================================
+        // LEFT CARD: FORWARD GROSS-UP CALCULATION (Basic -> Gross)
+        // ============================================================
+        function calculateForward() {
+            const basicUnit = Math.max(0, parseFloat(document.getElementById('fwd-basic').value) || 0);
+            const qty = Math.max(0, parseFloat(document.getElementById('fwd-qty').value) || 0);
+            const profitPct = Math.max(0, parseFloat(document.getElementById('fwd-profit').value) || 0);
+            const overheadPct = Math.max(0, parseFloat(document.getElementById('fwd-overhead').value) || 0);
+            let taxPct = parseFloat(document.getElementById('fwd-tax').value);
+            if (isNaN(taxPct) || taxPct < 0) taxPct = 0;
+            if (taxPct >= 100) taxPct = 99.9;
+
+            updatePresetPills('fwd', taxPct);
+
+            const totalBasic = basicUnit * qty;
+            const profitAmt = totalBasic * (profitPct / 100);
+            const overheadAmt = totalBasic * (overheadPct / 100);
+            const netReceivable = totalBasic + profitAmt + overheadAmt;
+
+            const retentionFactor = 1 - (taxPct / 100);
+            const grossEstimate = retentionFactor > 0 ? (netReceivable / retentionFactor) : netReceivable;
+            const taxAmount = grossEstimate - netReceivable;
+
+            const netFactor = 1 + (profitPct / 100) + (overheadPct / 100);
+            const grossFactor = retentionFactor > 0 ? (netFactor / retentionFactor) : netFactor;
+            const effectiveMarkupPct = (grossFactor - 1) * 100;
+
+            document.getElementById('fwd-effective-pct').textContent = `+${fmt(effectiveMarkupPct)}%`;
+
+            const unitGross = qty > 0 ? (grossEstimate / qty) : 0;
+            const unitAdded = unitGross - basicUnit;
+            const unitNet = qty > 0 ? (netReceivable / qty) : 0;
+
+            document.getElementById('fwd-explain-basic').textContent = fmt(basicUnit);
+            document.getElementById('fwd-explain-added').textContent = fmt(unitAdded);
+            document.getElementById('fwd-explain-net').textContent = fmt(unitNet);
+
+            document.getElementById('fwd-res-basic').textContent = fmt(totalBasic);
+            document.getElementById('fwd-lbl-profit').textContent = profitPct;
+            document.getElementById('fwd-res-profit').textContent = `+ ${fmt(profitAmt)}`;
+            document.getElementById('fwd-lbl-overhead').textContent = overheadPct;
+            document.getElementById('fwd-res-overhead').textContent = `+ ${fmt(overheadAmt)}`;
+            document.getElementById('fwd-res-net').textContent = fmt(netReceivable);
+            document.getElementById('fwd-lbl-tax').textContent = taxPct;
+            document.getElementById('fwd-res-tax-added').textContent = `+ ${fmt(taxAmount)}`;
+            document.getElementById('fwd-res-gross').textContent = fmt(grossEstimate);
+            document.getElementById('fwd-qty-subtext').textContent = qty === 1
+                ? `Unit Rate (Qty: 1)`
+                : `Unit Gross: ${fmt(unitGross)} × Qty: ${qty}`;
+
+            const verifiedDeduction = grossEstimate * (taxPct / 100);
+            const verifiedRemaining = grossEstimate - verifiedDeduction;
+
+            document.getElementById('fwd-audit-gross').textContent = fmt(grossEstimate);
+            document.getElementById('fwd-audit-tax-pct').textContent = taxPct;
+            document.getElementById('fwd-audit-deducted').textContent = `- ${fmt(verifiedDeduction)}`;
+            document.getElementById('fwd-audit-remaining').textContent = `${fmt(verifiedRemaining)} ৳`;
+
+            document.getElementById('banner-forward-markup').textContent = `+${fmt(effectiveMarkupPct)}%`;
+
+            return {
+                basicUnit,
+                qty,
+                profitPct,
+                overheadPct,
+                taxPct,
+                totalBasic,
+                netReceivable,
+                taxAmount,
+                grossEstimate,
+                effectiveMarkupPct
+            };
+        }
+
+        // ============================================================
+        // RIGHT CARD: REVERSE GROSS-OFF CALCULATION (Gross -> Basic)
+        // ============================================================
+        function calculateReverse() {
+            const grossUnit = Math.max(0, parseFloat(document.getElementById('rev-gross').value) || 0);
+            const qty = Math.max(0, parseFloat(document.getElementById('rev-qty').value) || 0);
+            const profitPct = Math.max(0, parseFloat(document.getElementById('rev-profit').value) || 0);
+            const overheadPct = Math.max(0, parseFloat(document.getElementById('rev-overhead').value) || 0);
+            let taxPct = parseFloat(document.getElementById('rev-tax').value);
+            if (isNaN(taxPct) || taxPct < 0) taxPct = 0;
+            if (taxPct >= 100) taxPct = 99.9;
+
+            updatePresetPills('rev', taxPct);
+
+            const totalGross = grossUnit * qty;
+
+            // Step 1: Deduct VAT & AIT from Gross Estimate to get Net Receivable
+            const retentionFactor = 1 - (taxPct / 100);
+            const netReceivable = totalGross * retentionFactor;
+            const taxDeducted = totalGross - netReceivable;
+
+            // Step 2: Divide Net Receivable by (1 + Profit% + Overhead%) to get Basic Cost
+            const marginFactor = 1 + (profitPct / 100) + (overheadPct / 100);
+            const totalBasic = marginFactor > 0 ? (netReceivable / marginFactor) : netReceivable;
+
+            // Individual Profit & Overhead amounts derived from Basic Cost
+            const profitAmt = totalBasic * (profitPct / 100);
+            const overheadAmt = totalBasic * (overheadPct / 100);
+
+            // Ratio of Basic Cost to Gross Estimate (%)
+            const basicSharePct = (retentionFactor / marginFactor) * 100;
+
+            const unitBasic = qty > 0 ? (totalBasic / qty) : 0;
+
+            document.getElementById('rev-highlight-basic').textContent = `${fmt(totalBasic)} ৳`;
+            document.getElementById('rev-basic-pct-tag').textContent = `(${fmt(basicSharePct)}% of Gross)`;
+
+            document.getElementById('rev-explain-gross').textContent = fmt(grossUnit);
+            document.getElementById('rev-explain-basic').textContent = fmt(unitBasic);
+
+            document.getElementById('rev-res-gross').textContent = fmt(totalGross);
+            document.getElementById('rev-lbl-tax').textContent = taxPct;
+            document.getElementById('rev-res-tax-deducted').textContent = `- ${fmt(taxDeducted)}`;
+            document.getElementById('rev-res-net').textContent = fmt(netReceivable);
+            document.getElementById('rev-lbl-profit').textContent = profitPct;
+            document.getElementById('rev-res-profit').textContent = `- ${fmt(profitAmt)}`;
+            document.getElementById('rev-lbl-overhead').textContent = overheadPct;
+            document.getElementById('rev-res-overhead').textContent = `- ${fmt(overheadAmt)}`;
+            document.getElementById('rev-res-basic').textContent = fmt(totalBasic);
+            document.getElementById('rev-qty-subtext').textContent = qty === 1
+                ? `Unit Basic Rate (Qty: 1)`
+                : `Unit Basic: ${fmt(unitBasic)} × Qty: ${qty}`;
+
+            // Cross-Check Verification
+            const totalMarginPct = profitPct + overheadPct;
+            const crossNet = totalBasic * marginFactor;
+            const crossGross = retentionFactor > 0 ? (crossNet / retentionFactor) : crossNet;
+
+            document.getElementById('rev-audit-basic').textContent = fmt(totalBasic);
+            document.getElementById('rev-audit-margin-pct').textContent = totalMarginPct;
+            document.getElementById('rev-audit-net').textContent = fmt(crossNet);
+            document.getElementById('rev-audit-gross-back').textContent = `${fmt(crossGross)} ৳`;
+
+            document.getElementById('banner-reverse-ratio').textContent = `${fmt(basicSharePct)}%`;
+        }
+
+        function calculateAll() {
+            calculateForward();
+            calculateReverse();
+        }
+
+        // Reset all fields to defaults
+        function resetDefaults() {
+            document.getElementById('fwd-basic').value = 100;
+            document.getElementById('fwd-qty').value = 1;
+            document.getElementById('fwd-profit').value = 10;
+            document.getElementById('fwd-overhead').value = 8;
+            document.getElementById('fwd-tax').value = 15;
+
+            document.getElementById('rev-gross').value = 138.824;
+            document.getElementById('rev-qty').value = 1;
+            document.getElementById('rev-profit').value = 10;
+            document.getElementById('rev-overhead').value = 8;
+            document.getElementById('rev-tax').value = 15;
+
+            calculateAll();
+            showToast('ডিফল্ট মান রিসেট করা হয়েছে।');
+        }
+
+        // Copy text to clipboard safely inside iframe environments
+        function copyText(elementId, label) {
+            const textToCopy = document.getElementById(elementId).textContent.trim();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} (${textToCopy}) কপি করা হয়েছে!`);
+            } catch (err) {
+                showToast('কপি করা সম্ভব হয়নি।');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Add Left Card calculation to the Multi-Item BOQ Schedule Table
+        function addToSchedule() {
+            const calc = calculateForward();
+
+            if (calc.basicUnit <= 0 || calc.qty <= 0) {
+                showToast('অনুগ্রহ করে সঠিক Basic Cost এবং Quantity দিন।');
+                return;
+            }
+
+            const category = Number(calc.taxPct) === 15
+                ? 'Goods'
+                : (Number(calc.taxPct) === 20 ? 'Works' : 'Goods/Works');
+
+            const nameInput = document.getElementById('fwd-item-name');
+            const defaultName = `Estimate Item #${scheduleItems.length + 1}`;
+            const description = nameInput.value.trim() || defaultName;
+
+            scheduleItems.push({
+                id: Date.now() + Math.random(),
+                description,
+                category,
+                basicUnit: calc.basicUnit,
+                qty: calc.qty,
+                profitPct: calc.profitPct,
+                overheadPct: calc.overheadPct,
+                totalBasic: calc.totalBasic,
+                netReceivable: calc.netReceivable,
+                effectiveMarkupPct: calc.effectiveMarkupPct,
+                taxPct: calc.taxPct,
+                taxAmount: calc.taxAmount,
+                grossEstimate: calc.grossEstimate
+            });
+
+            nameInput.value = '';
+            renderSchedule();
+            showToast(`"${description}" প্রাক্কলন তালিকায় যুক্ত হয়েছে।`);
+        }
+
+        // Remove single item from BOQ schedule
+        function removeScheduleItem(id) {
+            scheduleItems = scheduleItems.filter(item => item.id !== id);
+            renderSchedule();
+        }
+
+        // Clear all BOQ items
+        function clearSchedule() {
+            scheduleItems = [];
+            renderSchedule();
+            showToast('প্রাক্কলন তালিকা মুছে ফেলা হয়েছে।');
+        }
+
+        // Render Multi-Item Estimate Schedule Table
+        function renderSchedule() {
+            const emptyState = document.getElementById('schedule-empty');
+            const tableWrapper = document.getElementById('schedule-table-wrapper');
+            const clearBtn = document.getElementById('clear-schedule-btn');
+            const tbody = document.getElementById('schedule-tbody');
+
+            if (scheduleItems.length === 0) {
+                emptyState.classList.remove('hidden');
+                tableWrapper.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tableWrapper.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+
+            let sumBasic = 0;
+            let sumNet = 0;
+            let sumTax = 0;
+            let sumGross = 0;
+
+            const rowsHtml = scheduleItems.map((item, idx) => {
+                sumBasic += item.totalBasic;
+                sumNet += item.netReceivable;
+                sumTax += item.taxAmount;
+                sumGross += item.grossEstimate;
+
+                const badgeClass = item.category === 'Goods'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : (item.category === 'Works'
+                        ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                        : 'bg-amber-100 text-amber-800 border-amber-200');
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="py-3 px-4 font-semibold text-slate-600">${idx + 1}</td>
+                        <td class="py-3 px-4 font-medium text-slate-900 font-bengali desc-col">${escapeHtml(item.description)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md border ${badgeClass}">
+                                ${item.category} (${item.taxPct}%)
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-mono text-slate-700">${fmt(item.basicUnit)}</td>
+                        <td class="py-3 px-4 text-right font-mono text-slate-700">${item.qty}</td>
+                        <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800">${fmt(item.netReceivable)}</td>
+                        <td class="py-3 px-4 text-right font-mono text-xs font-semibold text-slate-600">+${fmt(item.effectiveMarkupPct)}%</td>
+                        <td class="py-3 px-4 text-right font-mono text-rose-600">${fmt(item.taxAmount)}</td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 bg-slate-50">${fmt(item.grossEstimate)}</td>
+                        <td class="py-3 px-3 text-center no-print">
+                            <button type="button" onclick="removeScheduleItem(${item.id})" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Remove item">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const grandTotalRowHtml = `
+                <tr class="bg-slate-900 text-white font-bold grand-total-row">
+                    <td colspan="3" class="py-3.5 px-4 text-right font-bengali">সর্বমোট (Grand Total):</td>
+                    <td class="py-3.5 px-4 text-right font-mono text-slate-300">${fmt(sumBasic)}</td>
+                    <td class="py-3.5 px-4"></td>
+                    <td class="py-3.5 px-4 text-right font-mono text-emerald-300">${fmt(sumNet)}</td>
+                    <td class="py-3.5 px-4"></td>
+                    <td class="py-3.5 px-4 text-right font-mono text-rose-300">${fmt(sumTax)}</td>
+                    <td class="py-3.5 px-4 text-right font-mono text-base text-amber-300">${fmt(sumGross)}</td>
+                    <td class="py-3.5 px-3 no-print"></td>
+                </tr>
+            `;
+
+            tbody.innerHTML = rowsHtml + grandTotalRowHtml;
+        }
+
+        // Export BOQ Schedule to real MS Excel (.xlsx) file
+        function exportToExcel() {
+            if (scheduleItems.length === 0) {
+                showToast('এক্সেল এক্সপোর্ট করার আগে তালিকায় অন্তত একটি আইটেম যোগ করুন।');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showToast('Excel লাইব্রেরি লোড হয়নি, অনুগ্রহ করে ইন্টারনেট সংযোগ যাচাই করুন।');
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            const wsData = [
+                ["Official Cost Estimate and Gross Off Calculator (V-1.10)"],
+                ["Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway", "", "", "", "", "", "", `Date: ${dateStr}`],
+                [],
+                [
+                    "SL",
+                    "Item Description",
+                    "Category",
+                    "Basic Unit Rate (Tk)",
+                    "Quantity",
+                    "Total Basic Cost (Tk)",
+                    "Profit (%)",
+                    "Overhead + Others (%)",
+                    "Net Receivable (Tk)",
+                    "Effective Markup (%)",
+                    "VAT + AIT (%)",
+                    "VAT + AIT Amount (Tk)",
+                    "Gross Estimate (Tk)"
+                ]
+            ];
+
+            let sumBasic = 0;
+            let sumNet = 0;
+            let sumTax = 0;
+            let sumGross = 0;
+
+            scheduleItems.forEach((item, idx) => {
+                sumBasic += item.totalBasic;
+                sumNet += item.netReceivable;
+                sumTax += item.taxAmount;
+                sumGross += item.grossEstimate;
+
+                wsData.push([
+                    idx + 1,
+                    item.description,
+                    item.category,
+                    Number(item.basicUnit.toFixed(decimalPlaces)),
+                    item.qty,
+                    Number(item.totalBasic.toFixed(decimalPlaces)),
+                    item.profitPct,
+                    item.overheadPct,
+                    Number(item.netReceivable.toFixed(decimalPlaces)),
+                    Number(item.effectiveMarkupPct.toFixed(decimalPlaces)),
+                    item.taxPct,
+                    Number(item.taxAmount.toFixed(decimalPlaces)),
+                    Number(item.grossEstimate.toFixed(decimalPlaces))
+                ]);
+            });
+
+            wsData.push([
+                "",
+                "Grand Total (সর্বমোট)",
+                "",
+                "",
+                "",
+                Number(sumBasic.toFixed(decimalPlaces)),
+                "",
+                "",
+                Number(sumNet.toFixed(decimalPlaces)),
+                "",
+                "",
+                Number(sumTax.toFixed(decimalPlaces)),
+                Number(sumGross.toFixed(decimalPlaces))
+            ]);
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+            // Set clean column widths
+            ws['!cols'] = [
+                { wch: 6 },   // SL
+                { wch: 42 },  // Item Description
+                { wch: 14 },  // Category
+                { wch: 18 },  // Basic Unit Rate
+                { wch: 10 },  // Quantity
+                { wch: 18 },  // Total Basic Cost
+                { wch: 11 },  // Profit %
+                { wch: 19 },  // Overhead %
+                { wch: 18 },  // Net Receivable
+                { wch: 18 },  // Effective Markup %
+                { wch: 13 },  // VAT + AIT %
+                { wch: 19 },  // VAT + AIT Amount
+                { wch: 20 }   // Gross Estimate
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Estimate Schedule");
+            const fileDate = now.toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Official_Cost_Estimate_V-1.10_${fileDate}.xlsx`);
+            showToast('MS Excel (.xlsx) ফাইল ডাউনলোড হয়েছে!');
+        }
+
+        // Print Handler
+        function printEstimate() {
+            const now = new Date();
+            document.getElementById('print-date').textContent = `Date: ${now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+            window.print();
+        }
+
+        // Escape HTML to prevent XSS in item descriptions
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Custom Non-Blocking Toast Notification
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 font-bengali transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span>${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            disableScrollOnNumberInputs();
+            calculateAll();
+        });
+    </script>
+</body>
+</html>
