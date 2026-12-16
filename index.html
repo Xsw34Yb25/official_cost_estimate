@@ -3,11 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Official Cost Estimate and Gross Off Calculator V-1.10</title>
+    <title>Official Cost Estimate and Gross Off Calculator V-1.24</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS (xlsx) CDN for real MS Excel (.xlsx) generation -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- xlsx-js-style CDN for real MS Excel (.xlsx) generation with full Borders, Fonts, Alignment, WrapText & Page Setup -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script>window.XLSXStyle = window.XLSX;</script>
+    <!-- SheetJS full library for reading external .xls, .xlsx, and .csv files -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script>window.XLSXReader = window.XLSX; if (window.XLSXStyle) window.XLSX = window.XLSXStyle;</script>
     <!-- Google Fonts: Inter & Hind Siliguri for clean English + Bengali typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +64,6 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            /* Ensure non-print headers, sections, and containers collapse completely so page 1 is never blank */
             .no-print,
             header.no-print,
             section.no-print,
@@ -111,6 +114,9 @@
                 padding-bottom: 6px !important;
                 border-bottom: 1.5px solid #1e293b !important;
             }
+            .print-only-inline {
+                display: inline !important;
+            }
             .print-table {
                 width: 100% !important;
                 table-layout: auto !important;
@@ -159,7 +165,7 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-    <!-- Toast Notification Banner (Replaces alert) -->
+    <!-- Toast Notification Banner -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     <!-- Top Navigation / Header -->
@@ -179,7 +185,7 @@
                             </h1>
                             <div class="mt-1.5 text-xs sm:text-sm text-indigo-200 leading-snug border-l-2 border-indigo-400 pl-2.5">
                                 <p class="font-semibold text-white">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
-                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.10</span></p>
+                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.24</span></p>
                             </div>
                         </div>
                     </div>
@@ -219,13 +225,13 @@
             <div class="text-right text-[11px] text-slate-700 leading-snug shrink-0">
                 <p class="font-bold text-slate-900">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
                 <p class="font-medium text-slate-800">Bangladesh Railway</p>
-                <p class="font-mono text-[10px] text-slate-600">V-1.10 <span class="mx-1">|</span> <span id="print-date"></span></p>
+                <p class="font-mono text-[10px] text-slate-600">V-1.24 <span class="mx-1">|</span> <span id="print-date"></span></p>
             </div>
         </div>
     </div>
 
     <!-- Main Content Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
         <!-- Quick Answer / Formula Explainer Banner -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 no-print">
@@ -235,7 +241,7 @@
                         <span>Forward Gross-Up &amp; Reverse Gross-Off Estimator</span>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-600 font-bengali leading-relaxed">
-                        বাম পাশের ক্যালকুলেটরে <strong>Basic Cost</strong> থেকে মোট প্রাক্কলিত ব্যয় (Gross Estimate) বের করুন এবং তালিকায় যোগ করুন। আর ডান পাশের রিভার্স ক্যালকুলেটরে সরাসরি <strong>প্রাক্কলিত ব্যয় (Gross Estimate)</strong> ইনপুট দিয়ে ভ্যাট-আইটি, প্রফিট ও ওভারহেড বাদ দিয়ে মূল <strong>Basic Cost</strong> যাচাই করুন।
+                        বাম পাশের ক্যালকুলেটরে <strong>Basic Cost</strong> থেকে মোট প্রাক্কলিত ব্যয় (Gross Estimate) বের করুন এবং নিচের বার থেকে তালিকায় যোগ করুন। আর ডান পাশের রিভার্স ক্যালকুলেটরে সরাসরি <strong>প্রাক্কলিত ব্যয় (Gross Estimate)</strong> ইনপুট দিয়ে ভ্যাট-আইটি, প্রফিট ও ওভারহেড বাদ দিয়ে মূল <strong>Basic Cost</strong> যাচাই করুন।
                     </p>
                 </div>
                 <div class="flex flex-wrap sm:flex-nowrap gap-3 shrink-0">
@@ -271,12 +277,12 @@
                             <h3 class="text-lg font-bold font-bengali leading-tight">Goods / Works (প্রাক্কলিত ব্যয় নির্ণয়)</h3>
                         </div>
                     </div>
-                    <!-- Quick VAT Preset Pills -->
+                    <!-- Quick VAT Preset Pills (Also sets active CSV Export Mode) -->
                     <div class="flex items-center gap-1 bg-emerald-950/50 p-1 rounded-xl border border-emerald-400/30 shrink-0">
-                        <button type="button" onclick="setFwdTaxPreset(15)" id="fwd-preset-15" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white transition" title="Set VAT+AIT to 15% (Goods)">
+                        <button type="button" onclick="setFwdTaxPreset(15)" id="fwd-preset-15" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white transition" title="Set VAT+AIT to 15% (Goods Mode)">
                             Goods 15%
                         </button>
-                        <button type="button" onclick="setFwdTaxPreset(20)" id="fwd-preset-20" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition" title="Set VAT+AIT to 20% (Works)">
+                        <button type="button" onclick="setFwdTaxPreset(20)" id="fwd-preset-20" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition" title="Set VAT+AIT to 20% (Works Mode)">
                             Works 20%
                         </button>
                     </div>
@@ -285,7 +291,7 @@
                 <!-- Card Body -->
                 <div class="p-5 sm:p-6 space-y-5 flex-grow flex flex-col justify-between">
                     <div class="space-y-4">
-                        <!-- Primary Input: Basic Cost & Quantity -->
+                        <!-- Primary Input: Basic Cost & Quantity (Synced with Center Bar Quantity) -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50/60 p-4 rounded-xl border border-emerald-200/80">
                             <div class="sm:col-span-2">
                                 <label for="fwd-basic" class="block text-xs font-bold text-emerald-950 uppercase tracking-wide mb-1 font-bengali">
@@ -304,7 +310,7 @@
                                     Quantity (পরিমাণ)
                                 </label>
                                 <input type="number" id="fwd-qty" value="1" min="0.001" step="any"
-                                    oninput="calculateForward()"
+                                    oninput="syncForwardQty('top')"
                                     class="no-wheel w-full px-3 py-2.5 text-lg font-bold text-slate-800 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
                             </div>
                         </div>
@@ -428,19 +434,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- Add to BOQ Table Action (ONLY on Left Card) -->
-                    <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="fwd-item-name" placeholder="আইটেমের নাম লিখুন (যেমন: Electrical Cable / Repair Works)"
-                            class="flex-grow px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
-                        <button type="button" onclick="addToSchedule()"
-                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition active:scale-95 shrink-0 font-bengali">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                            </svg>
-                            তালিকায় যোগ করুন
-                        </button>
-                    </div>
                 </div>
             </div>
 
@@ -472,7 +465,7 @@
                     </div>
                 </div>
 
-                <!-- Card Body (No "Add to Schedule" button on Right Card) -->
+                <!-- Card Body -->
                 <div class="p-5 sm:p-6 space-y-5 flex-grow flex flex-col justify-between">
                     <div class="space-y-4">
                         <!-- Primary Input: Gross Estimate & Quantity -->
@@ -623,30 +616,139 @@
         </section>
 
         <!-- ======================================================= -->
+        <!-- CENTERED ADD-TO-SCHEDULE BAR (Between Calculators & BOQ)-->
+        <!-- ======================================================= -->
+        <section class="max-w-6xl mx-auto w-full bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 no-print">
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-2.5">
+                <!-- 1. Item Name Box -->
+                <input type="text" id="fwd-item-name" placeholder="Item Name / আইটেমের নাম"
+                    class="flex-grow min-w-0 px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
+
+                <!-- 2. Quantity Box (Synced 2-Way with Forward Calculator Quantity) -->
+                <div class="w-full lg:w-28 shrink-0">
+                    <input type="number" id="bar-qty" value="1" min="0.001" step="any"
+                        oninput="syncForwardQty('bar')"
+                        title="Quantity (উপরের Quantity বক্সের সাথে সিঙ্ক করা)"
+                        placeholder="Qty"
+                        class="no-wheel w-full px-3 py-2.5 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- 3. Unit Dropdown Menu (Alphabetical + In-Place Editable Box when 'Others' is selected) -->
+                <div class="w-full lg:w-32 shrink-0">
+                    <select id="fwd-item-unit"
+                        onchange="handleUnitChange()"
+                        class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                        title="Measurement Unit সিলেক্ট করুন">
+                        <option value="ft">ft</option>
+                        <option value="kg">kg</option>
+                        <option value="lb">lb</option>
+                        <option value="lbs">lbs</option>
+                        <option value="Liter">Liter</option>
+                        <option value="Meter">Meter</option>
+                        <option value="No">No</option>
+                        <option value="Nos." selected>Nos.</option>
+                        <option value="Pair">Pair</option>
+                        <option value="Set">Set</option>
+                        <option value="Sqr Meter">Sqr Meter</option>
+                        <option value="yd">yd</option>
+                        <option value="Others">Others</option>
+                    </select>
+
+                    <!-- In-Place Custom Unit Box (Replaces dropdown in the exact same spot when 'Others' is selected) -->
+                    <div id="custom-unit-wrapper" class="hidden relative w-full">
+                        <input type="text" id="fwd-custom-unit" placeholder="Unit লিখুন"
+                            class="w-full pl-3 pr-7 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-amber-50/70 border border-amber-400 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
+                        <button type="button" onclick="resetUnitToDropdown()" title="ইউনিট তালিকায় ফিরে যান"
+                            class="absolute inset-y-0 right-1.5 flex items-center px-1 text-slate-400 hover:text-rose-600 font-bold text-sm transition">
+                            &times;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. Remarks Input Box (Blank by default) -->
+                <input type="text" id="fwd-item-remarks" placeholder="Remarks (যেমন: Market Rate / Price List / Quotation)"
+                    class="w-full lg:w-60 px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali shrink-0">
+
+                <!-- 5. Add to Schedule Button -->
+                <button type="button" onclick="addToSchedule()"
+                    class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition active:scale-95 shrink-0 font-bengali">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    তালিকায় যোগ করুন
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
         <!-- SECTION 3: MULTI-ITEM ESTIMATE SCHEDULE / BOQ TABLE     -->
         <!-- ======================================================= -->
         <section id="schedule-section" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-                <div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-800 font-bengali">
-                        প্রাক্কলিত আইটেম তালিকা (Estimate Schedule / BOQ)
-                    </h3>
-                    <p class="text-xs text-slate-500 font-bengali">
-                        বাম পাশের Goods / Works সেকশন থেকে একাধিক আইটেম যোগ করে মোট প্রাক্কলন শিট তৈরি, এক্সেল এক্সপোর্ট ও প্রিন্ট করুন
+            <!-- Tender Metadata Inputs for Excel Export (Name of Work, Tender Reference No., Tender ID) -->
+            <div class="px-5 py-3.5 bg-slate-100/70 border-b border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 no-print">
+                <div class="md:col-span-6">
+                    <label for="meta-name-of-work" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">
+                        Name of Work (Optional — Excel Export)
+                    </label>
+                    <input type="text" id="meta-name-of-work" placeholder="কাজের নাম লিখুন (ফাঁকা রাখলে Excel-এ শুধু Name of Work: থাকবে)"
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
+                </div>
+                <div class="md:col-span-4">
+                    <label for="meta-tender-ref" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">
+                        Tender Reference No. (Optional)
+                    </label>
+                    <input type="text" id="meta-tender-ref" placeholder="যেমন: 54.01.1500.312.07..."
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="meta-tender-id" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">
+                        Tender ID (Optional)
+                    </label>
+                    <input type="text" id="meta-tender-id" placeholder="যেমন: 1045892"
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col gap-3 no-print">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 font-bengali">
+                            প্রাক্কলিত আইটেম তালিকা (Estimate Schedule / BOQ)
+                        </h3>
+                        <span id="csv-mode-badge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
+                            CSV Mode: Goods (e-PG2-3A)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-bengali mt-1">
+                        উপরের বার থেকে আইটেম যোগ করুন; প্রয়োজনে নিচের তালিকার Item Description, Basic Rate, Qty এবং Unit সরাসরি পরিবর্তন করতে পারবেন
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                    <button type="button" onclick="clearSchedule()" id="clear-schedule-btn" class="hidden px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition">
+
+                <!-- Single-row action bar: Clear All | Add Excel File to Convert CSV | Export to CSV | Export to Excel | Print Estimate Sheet -->
+                <div class="flex flex-nowrap items-center justify-end gap-2 w-full overflow-x-auto pb-0.5 no-print">
+                    <button type="button" onclick="clearSchedule()" id="clear-schedule-btn" class="hidden whitespace-nowrap inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition shrink-0">
                         Clear All
                     </button>
-                    <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="openExternalCsvModal()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0 font-bengali" title="এক্সটার্নাল Estimate Excel/CSV ফাইল আপলোড করে সরাসরি Goods বা Works CSV তৈরি করুন">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        Add Excel File to Convert CSV
+                    </button>
+                    <button type="button" onclick="exportToCSV()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export e-GP Upload Ready CSV (Goods e-PG2-3A / Works BOQ)">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Export to CSV
+                    </button>
+                    <button type="button" onclick="exportToExcel()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Official Bangladesh Railway Cost Estimate Excel (A4 Landscape)">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
                         Export to Excel
                     </button>
-                    <button type="button" onclick="printEstimate()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="printEstimate()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                         </svg>
                         Print Estimate Sheet
@@ -662,24 +764,27 @@
                     </svg>
                 </div>
                 <p class="text-sm font-medium text-slate-600 font-bengali">এখনও কোনো আইটেম তালিকায় যোগ করা হয়নি।</p>
-                <p class="text-xs text-slate-400 mt-1 font-bengali">উপরের বাম পাশের কার্ডের নিচে আইটেমের নাম লিখে <strong>"তালিকায় যোগ করুন"</strong> বাটনে ক্লিক করুন।</p>
+                <p class="text-xs text-slate-400 mt-1 font-bengali">উপরের সেন্টার বারে আইটেমের নাম, Quantity, Unit ও Remarks লিখে <strong>"তালিকায় যোগ করুন"</strong> বাটনে ক্লিক করুন।</p>
             </div>
 
             <!-- Schedule Table -->
             <div id="schedule-table-wrapper" class="hidden overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm print-table">
+                <table class="w-full text-left border-collapse text-xs print-table">
                     <thead>
                         <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200 font-semibold">
-                            <th class="py-3 px-4">SL</th>
-                            <th class="py-3 px-4">Item Description</th>
-                            <th class="py-3 px-4">Category</th>
-                            <th class="py-3 px-4 text-right">Basic Rate</th>
-                            <th class="py-3 px-4 text-right">Qty</th>
-                            <th class="py-3 px-4 text-right">Net Receivable</th>
-                            <th class="py-3 px-4 text-right">Markup %</th>
-                            <th class="py-3 px-4 text-right">VAT+AIT</th>
-                            <th class="py-3 px-4 text-right bg-slate-200/50">Gross Estimate (Tk)</th>
-                            <th class="py-3 px-3 text-center no-print">Action</th>
+                            <th class="py-2.5 px-2 text-center">SL</th>
+                            <th class="py-2.5 px-2.5">Item Description</th>
+                            <th class="py-2.5 px-2 text-center">Category</th>
+                            <th class="py-2.5 px-2 text-right">Basic Rate</th>
+                            <th class="py-2.5 px-1.5 text-center">Qty</th>
+                            <th class="py-2.5 px-2 text-center">Unit</th>
+                            <th class="py-2.5 px-2 text-right">Basic Cost</th>
+                            <th class="py-2.5 px-2 text-right">Net Receivable</th>
+                            <th class="py-2.5 px-2 text-right">Markup %</th>
+                            <th class="py-2.5 px-2 text-right">VAT+AIT</th>
+                            <th class="py-2.5 px-2.5 text-right bg-slate-200/50">Gross Estimate (Tk)</th>
+                            <th class="py-2.5 px-2">Remarks</th>
+                            <th class="py-2.5 px-2 text-center no-print">Action</th>
                         </tr>
                     </thead>
                     <tbody id="schedule-tbody" class="divide-y divide-slate-200">
@@ -691,6 +796,122 @@
 
     </main>
 
+    <!-- External Estimate Excel/CSV to e-GP CSV Converter Modal -->
+    <div id="ext-csv-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print" onclick="if(event.target === this) closeExternalCsvModal()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">External File → CSV</span>
+                        <span id="ext-modal-mode-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Mode: Goods (e-PG2-3A)</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold font-bengali mt-1">
+                        এক্সটার্নাল Estimate ফাইল থেকে সরাসরি CSV রূপান্তর
+                    </h3>
+                </div>
+                <button type="button" onclick="closeExternalCsvModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="বন্ধ করুন">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-grow">
+                <p class="text-xs sm:text-sm text-slate-600 font-bengali leading-relaxed bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+                    আগে তৈরি করা কোনো <strong>Official Cost Estimate</strong> ফাইল (<code>.xls</code>, <code>.xlsx</code>, <code>.csv</code>) আপলোড করুন। নিচের BOQ টেবিলে কোনো আইটেম না থাকলেও এটি কাজ করবে, এবং ফাইলের সিরিয়াল নম্বর মিস থাকলেও <strong>1, 2, 3...</strong> ক্রমে অটো-কারেকশন করে নেবে।
+                </p>
+
+                <!-- Upload & Mode Selection Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div class="md:col-span-6">
+                        <label for="ext-file-input" class="block text-xs font-bold text-slate-700 mb-1 font-bengali">
+                            Estimate ফাইল নির্বাচন করুন (.xls, .xlsx, .csv) *
+                        </label>
+                        <input type="file" id="ext-file-input" accept=".xls,.xlsx,.csv" onchange="handleExternalFileUpload(event)"
+                            class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-600 file:text-white hover:file:bg-amber-700 bg-slate-50 border border-slate-300 rounded-xl cursor-pointer">
+                    </div>
+
+                    <div class="md:col-span-6">
+                        <label class="block text-xs font-bold text-slate-700 mb-1 font-bengali">
+                            CSV ফরম্যাট মোড (Goods / Works)
+                        </label>
+                        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button type="button" id="ext-mode-goods-btn" onclick="setExternalConverterMode('Goods')"
+                                class="py-1.5 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition">
+                                Goods (e-PG2-3A)
+                            </button>
+                            <button type="button" id="ext-mode-works-btn" onclick="setExternalConverterMode('Works')"
+                                class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
+                                Works (BOQ)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goods-specific optional defaults -->
+                <div id="ext-goods-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div>
+                        <label for="ext-point-completion" class="block text-[11px] font-bold text-slate-600 mb-1">
+                            Point of Completion (Goods CSV)
+                        </label>
+                        <input type="text" id="ext-point-completion" value="DEE (Workshop) Office"
+                            class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label for="ext-completion-days" class="block text-[11px] font-bold text-slate-600 mb-1">
+                            Completion Period (in days)
+                        </label>
+                        <input type="number" id="ext-completion-days" value="120" min="1" step="1"
+                            class="no-wheel w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <!-- Status & Auto-Corrected Serial Info -->
+                <div id="ext-parse-summary" class="hidden flex-wrap items-center justify-between gap-2 text-xs bg-slate-100 px-3.5 py-2.5 rounded-xl border border-slate-200 font-bengali">
+                    <span id="ext-file-stats" class="font-semibold text-slate-800"></span>
+                    <span id="ext-sl-notice" class="text-amber-700 font-semibold"></span>
+                </div>
+
+                <!-- Parsed Items Preview Table -->
+                <div id="ext-preview-wrapper" class="hidden border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="max-h-64 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 sticky top-0 z-10">
+                                <tr>
+                                    <th class="py-2 px-2.5 text-center w-16">Auto SL</th>
+                                    <th class="py-2 px-2 text-center w-16 text-slate-500">Orig SL</th>
+                                    <th class="py-2 px-3">Description of Item</th>
+                                    <th class="py-2 px-2.5 text-center w-24">Unit</th>
+                                    <th class="py-2 px-2.5 text-right w-24">Quantity</th>
+                                    <th class="py-2 px-2 text-center w-12">Del</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ext-preview-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onclick="closeExternalCsvModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition">
+                    বাতিল / Close
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="ext-download-btn" onclick="downloadExternalConvertedCSV()" disabled
+                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition active:scale-95 font-bengali">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        CSV ডাউনলোড করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer with Engineering Credit -->
     <footer class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 lg:px-8 mt-auto print-footer-block">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
@@ -698,7 +919,7 @@
                 সরকারি ক্রয় প্রাক্কলন (Official Cost Estimate) • Gross-Up &amp; Gross-Off Calculation Tool
             </p>
             <p class="font-semibold text-slate-700">
-                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.10</span>
+                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.24</span>
             </p>
         </div>
     </footer>
@@ -707,6 +928,7 @@
     <script>
         // Application State
         let decimalPlaces = 3;
+        let activeTenderMode = 'Goods'; // 'Goods' (15% -> Form e-PG2-3A) or 'Works' (20% -> BOQ)
         let scheduleItems = [];
 
         // Format numbers cleanly to 2 or 3 decimal places
@@ -718,12 +940,49 @@
         // Disable mouse wheel value changes on all number inputs while preserving up/down arrow buttons
         function disableScrollOnNumberInputs() {
             document.querySelectorAll('input[type="number"]').forEach(input => {
+                if (input.dataset.wheelBound) return;
+                input.dataset.wheelBound = '1';
                 input.addEventListener('wheel', function(e) {
                     if (document.activeElement === this) {
                         e.preventDefault();
                     }
                 }, { passive: false });
             });
+        }
+
+        // Two-way synchronization between Top Forward Quantity box and Center Bar Quantity box
+        function syncForwardQty(source) {
+            const topQtyEl = document.getElementById('fwd-qty');
+            const barQtyEl = document.getElementById('bar-qty');
+            if (source === 'top') {
+                barQtyEl.value = topQtyEl.value;
+            } else {
+                topQtyEl.value = barQtyEl.value;
+            }
+            calculateForward();
+        }
+
+        // Replace Unit dropdown in-place with editable custom unit input when 'Others' is selected
+        function handleUnitChange() {
+            const unitSelect = document.getElementById('fwd-item-unit');
+            const customWrapper = document.getElementById('custom-unit-wrapper');
+            const customInput = document.getElementById('fwd-custom-unit');
+            if (unitSelect.value === 'Others') {
+                unitSelect.classList.add('hidden');
+                customWrapper.classList.remove('hidden');
+                customInput.focus();
+            }
+        }
+
+        // Restore Unit dropdown from in-place custom unit input
+        function resetUnitToDropdown() {
+            const unitSelect = document.getElementById('fwd-item-unit');
+            const customWrapper = document.getElementById('custom-unit-wrapper');
+            const customInput = document.getElementById('fwd-custom-unit');
+            customInput.value = '';
+            customWrapper.classList.add('hidden');
+            unitSelect.value = 'Nos.';
+            unitSelect.classList.remove('hidden');
         }
 
         // Toggle between 3 decimals (default e-GP standard) and 2 decimals
@@ -743,10 +1002,12 @@
             renderSchedule();
         }
 
-        // Quick VAT+AIT presets on Left Card
+        // Quick VAT+AIT presets on Left Card (Also switches active CSV Export Mode)
         function setFwdTaxPreset(taxVal) {
             document.getElementById('fwd-tax').value = taxVal;
+            activeTenderMode = Number(taxVal) === 20 ? 'Works' : 'Goods';
             updatePresetPills('fwd', taxVal);
+            updateCsvModeBadge();
             calculateForward();
         }
 
@@ -755,6 +1016,18 @@
             document.getElementById('rev-tax').value = taxVal;
             updatePresetPills('rev', taxVal);
             calculateReverse();
+        }
+
+        function updateCsvModeBadge() {
+            const badge = document.getElementById('csv-mode-badge');
+            if (!badge) return;
+            if (activeTenderMode === 'Works') {
+                badge.textContent = 'CSV Mode: Works (BOQ)';
+                badge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap';
+            } else {
+                badge.textContent = 'CSV Mode: Goods (e-PG2-3A)';
+                badge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap';
+            }
         }
 
         function updatePresetPills(side, taxVal) {
@@ -783,7 +1056,13 @@
             if (isNaN(taxPct) || taxPct < 0) taxPct = 0;
             if (taxPct >= 100) taxPct = 99.9;
 
+            if (Number(taxPct) === 20) {
+                activeTenderMode = 'Works';
+            } else if (Number(taxPct) === 15) {
+                activeTenderMode = 'Goods';
+            }
             updatePresetPills('fwd', taxPct);
+            updateCsvModeBadge();
 
             const totalBasic = basicUnit * qty;
             const profitAmt = totalBasic * (profitPct / 100);
@@ -861,20 +1140,16 @@
 
             const totalGross = grossUnit * qty;
 
-            // Step 1: Deduct VAT & AIT from Gross Estimate to get Net Receivable
             const retentionFactor = 1 - (taxPct / 100);
             const netReceivable = totalGross * retentionFactor;
             const taxDeducted = totalGross - netReceivable;
 
-            // Step 2: Divide Net Receivable by (1 + Profit% + Overhead%) to get Basic Cost
             const marginFactor = 1 + (profitPct / 100) + (overheadPct / 100);
             const totalBasic = marginFactor > 0 ? (netReceivable / marginFactor) : netReceivable;
 
-            // Individual Profit & Overhead amounts derived from Basic Cost
             const profitAmt = totalBasic * (profitPct / 100);
             const overheadAmt = totalBasic * (overheadPct / 100);
 
-            // Ratio of Basic Cost to Gross Estimate (%)
             const basicSharePct = (retentionFactor / marginFactor) * 100;
 
             const unitBasic = qty > 0 ? (totalBasic / qty) : 0;
@@ -898,7 +1173,6 @@
                 ? `Unit Basic Rate (Qty: 1)`
                 : `Unit Basic: ${fmt(unitBasic)} × Qty: ${qty}`;
 
-            // Cross-Check Verification
             const totalMarginPct = profitPct + overheadPct;
             const crossNet = totalBasic * marginFactor;
             const crossGross = retentionFactor > 0 ? (crossNet / retentionFactor) : crossNet;
@@ -920,9 +1194,16 @@
         function resetDefaults() {
             document.getElementById('fwd-basic').value = 100;
             document.getElementById('fwd-qty').value = 1;
+            document.getElementById('bar-qty').value = 1;
             document.getElementById('fwd-profit').value = 10;
             document.getElementById('fwd-overhead').value = 8;
             document.getElementById('fwd-tax').value = 15;
+            resetUnitToDropdown();
+            document.getElementById('fwd-item-remarks').value = '';
+            document.getElementById('meta-name-of-work').value = '';
+            document.getElementById('meta-tender-ref').value = '';
+            document.getElementById('meta-tender-id').value = '';
+            activeTenderMode = 'Goods';
 
             document.getElementById('rev-gross').value = 138.824;
             document.getElementById('rev-qty').value = 1;
@@ -959,17 +1240,34 @@
                 return;
             }
 
+            const unitSelect = document.getElementById('fwd-item-unit');
+            const customUnitInput = document.getElementById('fwd-custom-unit');
+            let unit = unitSelect.value || 'Nos.';
+            if (unit === 'Others') {
+                unit = customUnitInput.value.trim();
+                if (!unit) {
+                    showToast('অনুগ্রহ করে Unit-এর নাম লিখুন।');
+                    customUnitInput.focus();
+                    return;
+                }
+            }
+
             const category = Number(calc.taxPct) === 15
                 ? 'Goods'
-                : (Number(calc.taxPct) === 20 ? 'Works' : 'Goods/Works');
+                : (Number(calc.taxPct) === 20 ? 'Works' : activeTenderMode);
 
             const nameInput = document.getElementById('fwd-item-name');
+            const remarksInput = document.getElementById('fwd-item-remarks');
+
             const defaultName = `Estimate Item #${scheduleItems.length + 1}`;
             const description = nameInput.value.trim() || defaultName;
+            const remarks = remarksInput.value.trim();
 
             scheduleItems.push({
                 id: Date.now() + Math.random(),
                 description,
+                unit,
+                remarks,
                 category,
                 basicUnit: calc.basicUnit,
                 qty: calc.qty,
@@ -986,6 +1284,167 @@
             nameInput.value = '';
             renderSchedule();
             showToast(`"${description}" প্রাক্কলন তালিকায় যুক্ত হয়েছে।`);
+        }
+
+        // Predefined measurement units list
+        const STANDARD_UNITS = ['ft', 'kg', 'lb', 'lbs', 'Liter', 'Meter', 'No', 'Nos.', 'Pair', 'Set', 'Sqr Meter', 'yd'];
+
+        // Helper to recalculate row financials from basicUnit & qty
+        function recalcScheduleItemRow(item, skipField) {
+            const profitAmt = item.totalBasic * (item.profitPct / 100);
+            const overheadAmt = item.totalBasic * (item.overheadPct / 100);
+            item.netReceivable = item.totalBasic + profitAmt + overheadAmt;
+
+            const retentionFactor = 1 - (item.taxPct / 100);
+            item.grossEstimate = retentionFactor > 0 ? (item.netReceivable / retentionFactor) : item.netReceivable;
+            item.taxAmount = item.grossEstimate - item.netReceivable;
+
+            const rowEl = document.getElementById(`sched-row-${item.id}`);
+            if (rowEl) {
+                if (skipField !== 'basicRate') {
+                    const rateInput = rowEl.querySelector('.input-basic-rate');
+                    if (rateInput) rateInput.value = Number(item.basicUnit.toFixed(decimalPlaces));
+                }
+                rowEl.querySelector('.cell-rate-print').textContent = fmt(item.basicUnit);
+                rowEl.querySelector('.cell-qty-print').textContent = item.qty;
+                rowEl.querySelector('.cell-basic-display').textContent = fmt(item.totalBasic);
+                rowEl.querySelector('.cell-net').textContent = fmt(item.netReceivable);
+                rowEl.querySelector('.cell-tax').textContent = fmt(item.taxAmount);
+                rowEl.querySelector('.cell-gross').textContent = fmt(item.grossEstimate);
+            }
+            updateScheduleTotals();
+        }
+
+        // Update Item Description directly inside the Schedule Table
+        function updateScheduleItemDesc(id, newDesc) {
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const trimmed = String(newDesc ?? '').trim();
+            const finalDesc = trimmed || `Estimate Item #${idx + 1}`;
+            scheduleItems[idx].description = finalDesc;
+
+            const rowEl = document.getElementById(`sched-row-${id}`);
+            if (rowEl) {
+                const printEl = rowEl.querySelector('.cell-desc-print');
+                if (printEl) printEl.textContent = finalDesc;
+            }
+        }
+
+        // Update Basic Rate (Unit Rate) directly inside the Schedule Table
+        function updateScheduleItemBasicRate(id, newRateRaw) {
+            const parsedRate = parseFloat(newRateRaw);
+            if (isNaN(parsedRate) || parsedRate < 0) return;
+
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const item = scheduleItems[idx];
+            item.basicUnit = parsedRate;
+            item.totalBasic = item.basicUnit * item.qty;
+            recalcScheduleItemRow(item, 'basicRate');
+        }
+
+        // Update Quantity directly inside the Schedule Table
+        function updateScheduleItemQty(id, newQtyRaw) {
+            const parsedQty = parseFloat(newQtyRaw);
+            if (isNaN(parsedQty) || parsedQty < 0) return;
+
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const item = scheduleItems[idx];
+            item.qty = parsedQty;
+            item.totalBasic = item.basicUnit * parsedQty;
+            recalcScheduleItemRow(item, 'qty');
+        }
+
+        // Handle Unit dropdown change directly inside the Schedule Table (switches in-place to custom input on 'Others')
+        function handleScheduleUnitChange(id, selectedVal) {
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const rowEl = document.getElementById(`sched-row-${id}`);
+            if (!rowEl) return;
+
+            const selectEl = rowEl.querySelector('.sched-unit-select');
+            const customWrapper = rowEl.querySelector('.sched-custom-unit-wrapper');
+            const customInput = rowEl.querySelector('.sched-custom-unit-input');
+            const printEl = rowEl.querySelector('.cell-unit-print');
+
+            if (selectedVal === 'Others') {
+                selectEl.classList.add('hidden');
+                customWrapper.classList.remove('hidden');
+                customInput.value = STANDARD_UNITS.includes(scheduleItems[idx].unit) ? '' : (scheduleItems[idx].unit || '');
+                customInput.focus();
+            } else {
+                scheduleItems[idx].unit = selectedVal;
+                if (printEl) printEl.textContent = selectedVal;
+            }
+        }
+
+        // Update custom Unit text directly inside the Schedule Table
+        function updateScheduleCustomUnit(id, customText) {
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const trimmed = String(customText ?? '').trim();
+            const finalUnit = trimmed || 'Nos.';
+            scheduleItems[idx].unit = finalUnit;
+
+            const rowEl = document.getElementById(`sched-row-${id}`);
+            if (rowEl) {
+                const printEl = rowEl.querySelector('.cell-unit-print');
+                if (printEl) printEl.textContent = finalUnit;
+            }
+        }
+
+        // Reset custom Unit input back to standard dropdown inside the Schedule Table
+        function resetScheduleUnitToDropdown(id) {
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            scheduleItems[idx].unit = 'Nos.';
+            const rowEl = document.getElementById(`sched-row-${id}`);
+            if (rowEl) {
+                const selectEl = rowEl.querySelector('.sched-unit-select');
+                const customWrapper = rowEl.querySelector('.sched-custom-unit-wrapper');
+                const customInput = rowEl.querySelector('.sched-custom-unit-input');
+                const printEl = rowEl.querySelector('.cell-unit-print');
+
+                if (customInput) customInput.value = '';
+                if (customWrapper) customWrapper.classList.add('hidden');
+                if (selectEl) {
+                    selectEl.value = 'Nos.';
+                    selectEl.classList.remove('hidden');
+                }
+                if (printEl) printEl.textContent = 'Nos.';
+            }
+        }
+
+        // Recalculate and update the Grand Total row in-place
+        function updateScheduleTotals() {
+            let sumBasic = 0;
+            let sumNet = 0;
+            let sumTax = 0;
+            let sumGross = 0;
+
+            scheduleItems.forEach(item => {
+                sumBasic += item.totalBasic;
+                sumNet += item.netReceivable;
+                sumTax += item.taxAmount;
+                sumGross += item.grossEstimate;
+            });
+
+            const totBasicEl = document.getElementById('sched-tot-basic');
+            const totNetEl = document.getElementById('sched-tot-net');
+            const totTaxEl = document.getElementById('sched-tot-tax');
+            const totGrossEl = document.getElementById('sched-tot-gross');
+
+            if (totBasicEl) totBasicEl.textContent = fmt(sumBasic);
+            if (totNetEl) totNetEl.textContent = fmt(sumNet);
+            if (totTaxEl) totTaxEl.textContent = fmt(sumTax);
+            if (totGrossEl) totGrossEl.textContent = fmt(sumGross);
         }
 
         // Remove single item from BOQ schedule
@@ -1036,23 +1495,67 @@
                         ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
                         : 'bg-amber-100 text-amber-800 border-amber-200');
 
+                const currentUnit = item.unit || 'Nos.';
+                const isCustomUnit = !STANDARD_UNITS.includes(currentUnit);
+                const unitOptionsHtml = STANDARD_UNITS.map(u =>
+                    `<option value="${u}" ${u === currentUnit ? 'selected' : ''}>${u}</option>`
+                ).join('') + `<option value="Others" ${isCustomUnit ? 'selected' : ''}>Others</option>`;
+
                 return `
-                    <tr class="hover:bg-slate-50/90 transition">
-                        <td class="py-3 px-4 font-semibold text-slate-600">${idx + 1}</td>
-                        <td class="py-3 px-4 font-medium text-slate-900 font-bengali desc-col">${escapeHtml(item.description)}</td>
-                        <td class="py-3 px-4">
-                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md border ${badgeClass}">
+                    <tr id="sched-row-${item.id}" class="hover:bg-slate-50/90 transition">
+                        <td class="py-2.5 px-2 text-center font-semibold text-slate-600">${idx + 1}</td>
+                        <td class="py-2 px-2 font-medium text-slate-900 font-bengali desc-col min-w-[175px]">
+                            <textarea rows="2"
+                                oninput="updateScheduleItemDesc(${item.id}, this.value)"
+                                onblur="if(!this.value.trim()){ this.value = scheduleItems[${idx}]?.description || ''; }"
+                                title="আইটেমের বিবরণ সরাসরি পরিবর্তন করুন"
+                                class="no-print w-full min-w-[165px] px-2 py-1 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali leading-snug resize-y">${escapeHtml(item.description)}</textarea>
+                            <span class="hidden print-only-inline cell-desc-print">${escapeHtml(item.description)}</span>
+                        </td>
+                        <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
+                            <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded border ${badgeClass}">
                                 ${item.category} (${item.taxPct}%)
                             </span>
                         </td>
-                        <td class="py-3 px-4 text-right font-mono text-slate-700">${fmt(item.basicUnit)}</td>
-                        <td class="py-3 px-4 text-right font-mono text-slate-700">${item.qty}</td>
-                        <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800">${fmt(item.netReceivable)}</td>
-                        <td class="py-3 px-4 text-right font-mono text-xs font-semibold text-slate-600">+${fmt(item.effectiveMarkupPct)}%</td>
-                        <td class="py-3 px-4 text-right font-mono text-rose-600">${fmt(item.taxAmount)}</td>
-                        <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 bg-slate-50">${fmt(item.grossEstimate)}</td>
-                        <td class="py-3 px-3 text-center no-print">
-                            <button type="button" onclick="removeScheduleItem(${item.id})" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Remove item">
+                        <td class="py-2 px-1.5 text-right font-mono text-slate-700">
+                            <input type="number" value="${Number(item.basicUnit.toFixed(decimalPlaces))}" min="0" step="any"
+                                oninput="updateScheduleItemBasicRate(${item.id}, this.value)"
+                                title="Basic Rate (Unit Rate) সরাসরি পরিবর্তন করুন"
+                                class="input-basic-rate no-wheel no-print w-20 px-1.5 py-1 text-right text-xs font-mono font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="hidden print-only-inline cell-rate-print font-mono">${fmt(item.basicUnit)}</span>
+                        </td>
+                        <td class="py-2 px-1 text-center">
+                            <input type="number" value="${item.qty}" min="0.001" step="any"
+                                oninput="updateScheduleItemQty(${item.id}, this.value)"
+                                title="Quantity সরাসরি পরিবর্তন করুন"
+                                class="no-wheel no-print w-14 px-1.5 py-1 text-right text-xs font-mono font-bold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="hidden print-only-inline cell-qty-print font-mono">${item.qty}</span>
+                        </td>
+                        <td class="py-2 px-1.5 text-center font-medium text-slate-700">
+                            <select onchange="handleScheduleUnitChange(${item.id}, this.value)"
+                                title="Measurement Unit পরিবর্তন করুন"
+                                class="sched-unit-select no-print ${isCustomUnit ? 'hidden' : ''} w-20 px-1.5 py-1 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                                ${unitOptionsHtml}
+                            </select>
+                            <div class="sched-custom-unit-wrapper no-print ${isCustomUnit ? '' : 'hidden'} relative w-20 mx-auto">
+                                <input type="text" value="${isCustomUnit ? escapeHtml(currentUnit) : ''}" placeholder="Unit"
+                                    oninput="updateScheduleCustomUnit(${item.id}, this.value)"
+                                    class="sched-custom-unit-input w-full pl-1.5 pr-5 py-1 text-xs font-semibold text-slate-800 bg-amber-50/70 border border-amber-400 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
+                                <button type="button" onclick="resetScheduleUnitToDropdown(${item.id})" title="ইউনিট তালিকায় ফিরে যান"
+                                    class="absolute inset-y-0 right-1 flex items-center text-slate-400 hover:text-rose-600 font-bold text-xs transition">
+                                    &times;
+                                </button>
+                            </div>
+                            <span class="hidden print-only-inline cell-unit-print">${escapeHtml(currentUnit)}</span>
+                        </td>
+                        <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-800 whitespace-nowrap cell-basic-display">${fmt(item.totalBasic)}</td>
+                        <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-800 whitespace-nowrap cell-net">${fmt(item.netReceivable)}</td>
+                        <td class="py-2.5 px-1.5 text-right font-mono text-[11px] font-semibold text-slate-600 whitespace-nowrap">+${fmt(item.effectiveMarkupPct)}%</td>
+                        <td class="py-2.5 px-2 text-right font-mono text-rose-600 whitespace-nowrap cell-tax">${fmt(item.taxAmount)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-mono font-bold text-slate-900 bg-slate-50 whitespace-nowrap cell-gross">${fmt(item.grossEstimate)}</td>
+                        <td class="py-2.5 px-2 text-slate-700 font-bengali max-w-[110px] break-words">${escapeHtml(item.remarks || '')}</td>
+                        <td class="py-2.5 px-1.5 text-center no-print">
+                            <button type="button" onclick="removeScheduleItem(${item.id})" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Remove item">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                 </svg>
@@ -1064,21 +1567,106 @@
 
             const grandTotalRowHtml = `
                 <tr class="bg-slate-900 text-white font-bold grand-total-row">
-                    <td colspan="3" class="py-3.5 px-4 text-right font-bengali">সর্বমোট (Grand Total):</td>
-                    <td class="py-3.5 px-4 text-right font-mono text-slate-300">${fmt(sumBasic)}</td>
-                    <td class="py-3.5 px-4"></td>
-                    <td class="py-3.5 px-4 text-right font-mono text-emerald-300">${fmt(sumNet)}</td>
-                    <td class="py-3.5 px-4"></td>
-                    <td class="py-3.5 px-4 text-right font-mono text-rose-300">${fmt(sumTax)}</td>
-                    <td class="py-3.5 px-4 text-right font-mono text-base text-amber-300">${fmt(sumGross)}</td>
-                    <td class="py-3.5 px-3 no-print"></td>
+                    <td colspan="6" class="py-3 px-2.5 text-right font-bengali">সর্বমোট (Grand Total):</td>
+                    <td id="sched-tot-basic" class="py-3 px-2 text-right font-mono text-slate-300 whitespace-nowrap">${fmt(sumBasic)}</td>
+                    <td id="sched-tot-net" class="py-3 px-2 text-right font-mono text-emerald-300 whitespace-nowrap">${fmt(sumNet)}</td>
+                    <td class="py-3 px-1.5"></td>
+                    <td id="sched-tot-tax" class="py-3 px-2 text-right font-mono text-rose-300 whitespace-nowrap">${fmt(sumTax)}</td>
+                    <td id="sched-tot-gross" class="py-3 px-2.5 text-right font-mono text-sm text-amber-300 whitespace-nowrap">${fmt(sumGross)}</td>
+                    <td class="py-3 px-2"></td>
+                    <td class="py-3 px-1.5 no-print"></td>
                 </tr>
             `;
 
             tbody.innerHTML = rowsHtml + grandTotalRowHtml;
+            disableScrollOnNumberInputs();
         }
 
-        // Export BOQ Schedule to real MS Excel (.xlsx) file
+        // Escape a value safely for CSV format
+        function csvEscape(val) {
+            const str = String(val ?? '');
+            if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        }
+
+        // Export e-GP Portal Ready CSV (Mode-aware: Goods e-PG2-3A vs Works BOQ, Plain UTF-8 without BOM)
+        function exportToCSV() {
+            if (scheduleItems.length === 0) {
+                showToast('CSV এক্সপোর্ট করার আগে তালিকায় অন্তত একটি আইটেম যোগ করুন।');
+                return;
+            }
+
+            let headers = [];
+            let rows = [];
+            let filePrefix = '';
+
+            if (activeTenderMode === 'Works') {
+                headers = [
+                    "Item no.",
+                    "Group",
+                    "Item Code (if any)",
+                    "Description of Item",
+                    "Measurement Unit",
+                    "Quantity"
+                ];
+
+                rows = scheduleItems.map((item, idx) => [
+                    idx + 1,
+                    "N/A",
+                    "N/A",
+                    item.description,
+                    item.unit || "Nos.",
+                    Number(item.qty).toFixed(3)
+                ]);
+
+                filePrefix = 'eGP_Works_BOQ';
+            } else {
+                headers = [
+                    "Item No.",
+                    "Description of Item",
+                    "Measurement Unit",
+                    "Quantity",
+                    "Point of Completion",
+                    "Completion Period (in days)"
+                ];
+
+                rows = scheduleItems.map((item, idx) => [
+                    idx + 1,
+                    item.description,
+                    item.unit || "Nos.",
+                    Number(item.qty).toFixed(3),
+                    "DEE (Workshop) Office",
+                    120
+                ]);
+
+                filePrefix = 'eGP_Goods_ePG2_3A';
+            }
+
+            const csvLines = [
+                headers.map(csvEscape).join(','),
+                ...rows.map(row => row.map(csvEscape).join(','))
+            ];
+
+            const csvContent = csvLines.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const now = new Date();
+            const fileDate = now.toISOString().slice(0, 10);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${filePrefix}_${fileDate}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`${activeTenderMode === 'Works' ? 'Works BOQ' : 'Goods (e-PG2-3A)'} CSV ফাইল ডাউনলোড হয়েছে!`);
+        }
+
+        // Export Official Bangladesh Railway Cost Estimate Excel (.xlsx) configured for A4 Landscape printing
         function exportToExcel() {
             if (scheduleItems.length === 0) {
                 showToast('এক্সেল এক্সপোর্ট করার আগে তালিকায় অন্তত একটি আইটেম যোগ করুন।');
@@ -1090,98 +1678,385 @@
                 return;
             }
 
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            // Read optional metadata fields (keep label only when blank)
+            const nameOfWorkVal = (document.getElementById('meta-name-of-work').value || '').trim();
+            const tenderRefVal = (document.getElementById('meta-tender-ref').value || '').trim();
+            const tenderIdVal = (document.getElementById('meta-tender-id').value || '').trim();
 
-            const wsData = [
-                ["Official Cost Estimate and Gross Off Calculator (V-1.10)"],
-                ["Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway", "", "", "", "", "", "", `Date: ${dateStr}`],
-                [],
-                [
-                    "SL",
-                    "Item Description",
-                    "Category",
-                    "Basic Unit Rate (Tk)",
-                    "Quantity",
-                    "Total Basic Cost (Tk)",
-                    "Profit (%)",
-                    "Overhead + Others (%)",
-                    "Net Receivable (Tk)",
-                    "Effective Markup (%)",
-                    "VAT + AIT (%)",
-                    "VAT + AIT Amount (Tk)",
-                    "Gross Estimate (Tk)"
-                ]
-            ];
+            const nameOfWorkText = nameOfWorkVal ? `Name of Work: ${nameOfWorkVal}` : "Name of Work: ";
+            const tenderRefText = tenderRefVal ? `Tender Reference No. : ${tenderRefVal}` : "Tender Reference No. : ";
+            const tenderIdText = tenderIdVal ? `Tender ID : ${tenderIdVal}` : "Tender ID :";
 
-            let sumBasic = 0;
-            let sumNet = 0;
-            let sumTax = 0;
+            const thinBorder = {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } }
+            };
+
+            const styleFormCode = {
+                font: { name: "Calibri", sz: 11, underline: true, color: { rgb: "000000" } },
+                alignment: { horizontal: "right", vertical: "bottom" }
+            };
+
+            const styleOrgHeader = {
+                font: { name: "Calibri", sz: 11, bold: false, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "bottom" }
+            };
+
+            const styleMetaLeft = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "left", vertical: "top", wrapText: true }
+            };
+
+            const styleMetaRight = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "top", wrapText: true }
+            };
+
+            const styleTblHdr11 = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleTblHdr11Vertical = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { textRotation: 90, horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleTblHdr9 = {
+                font: { name: "Calibri", sz: 9, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleTblHdr9Vertical = {
+                font: { name: "Calibri", sz: 9, color: { rgb: "000000" } },
+                alignment: { textRotation: 90, horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleCellSL = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder,
+                numFmt: "00"
+            };
+
+            const styleCellDesc = {
+                font: { name: "Calibri", sz: 10, color: { rgb: "000000" } },
+                alignment: { horizontal: "left", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleCellQty = {
+                font: { name: "Calibri", sz: 10, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleCellUnit = {
+                font: { name: "Calibri", sz: 10, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const numFormatPattern = decimalPlaces === 3 ? "#,##0.000" : "#,##0.00";
+
+            const styleCellRate = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "right", vertical: "center", wrapText: true },
+                border: thinBorder,
+                numFmt: numFormatPattern
+            };
+
+            const styleCellMoney = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "right", vertical: "center", wrapText: false },
+                border: thinBorder,
+                numFmt: numFormatPattern
+            };
+
+            const styleCellBlankBorder = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleCellRemarks = {
+                font: { name: "Calibri", sz: 10, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: thinBorder
+            };
+
+            const styleTotalLabel = {
+                font: { name: "Calibri", sz: 12, bold: false, color: { rgb: "000000" } },
+                alignment: { horizontal: "right", vertical: "top" },
+                border: thinBorder
+            };
+
+            const styleTotalAmount = {
+                font: { name: "Calibri", sz: 12, bold: false, color: { rgb: "000000" } },
+                alignment: { horizontal: "right", vertical: "top" },
+                border: thinBorder,
+                numFmt: numFormatPattern
+            };
+
+            const styleTotalBlank = {
+                font: { name: "Calibri", sz: 12, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "top" },
+                border: thinBorder
+            };
+
+            const styleSignatory = {
+                font: { name: "Calibri", sz: 11, color: { rgb: "000000" } },
+                alignment: { horizontal: "center", vertical: "top", wrapText: true }
+            };
+
+            const ws = {};
+            const setCell = (r, c, value, style, type) => {
+                const ref = XLSX.utils.encode_cell({ r, c });
+                const cell = { v: value };
+                if (type) {
+                    cell.t = type;
+                } else if (typeof value === "number") {
+                    cell.t = "n";
+                } else {
+                    cell.t = "s";
+                }
+                if (style) cell.s = style;
+                ws[ref] = cell;
+            };
+
+            // Header Rows (Rows 2 to 8, Cols C(2) to Q(16))
+            for (let c = 2; c <= 16; c++) {
+                setCell(2, c, c === 2 ? "B-R SRC/E904/LARGE." : "", styleFormCode);
+                setCell(3, c, c === 2 ? "BANGLADESH RAILWAY" : "", styleOrgHeader);
+                setCell(4, c, c === 2 ? "OFFICIAL COST ESTIMATE" : "", styleOrgHeader);
+                setCell(5, c, c === 2 ? "CHATTOGRAM/DIVISION/DISTRICT." : "", styleOrgHeader);
+                setCell(7, c, c === 2 ? nameOfWorkText : "", styleMetaLeft);
+            }
+
+            // Row 8: Tender Reference No. & Tender ID
+            for (let c = 2; c <= 11; c++) {
+                setCell(8, c, c === 2 ? tenderRefText : "", styleMetaLeft);
+            }
+            for (let c = 13; c <= 16; c++) {
+                setCell(8, c, c === 13 ? tenderIdText : "", styleMetaRight);
+            }
+
+            // Table Headers (Rows 10, 11, 12 across Cols 2 to 16)
+            for (let r = 10; r <= 12; r++) {
+                for (let c = 2; c <= 16; c++) {
+                    const use9 = (c >= 11 && c <= 15) || (r === 12 && (c === 8 || c === 9));
+                    setCell(r, c, "", use9 ? styleTblHdr9 : styleTblHdr11);
+                }
+            }
+
+            // Row 10 titles (Column 3 = Quantity [c=4] has vertical textRotation: 90)
+            setCell(10, 2, "SL No.", styleTblHdr11);
+            setCell(10, 3, "Description", styleTblHdr11);
+            setCell(10, 4, "Quantity", styleTblHdr11Vertical);
+            setCell(10, 5, "Unit", styleTblHdr11);
+            setCell(10, 6, "Rate", styleTblHdr11);
+            setCell(10, 7, "Cost", styleTblHdr11);
+            setCell(10, 11, "Amount Allocated to", styleTblHdr11);
+            setCell(10, 16, "Remarks", styleTblHdr11);
+
+            // Row 11 titles (Columns 10, 13, 14 = Capital Taka [c=11], Revenue Taka [c=14], Deposit Taka [c=15] have vertical textRotation: 90)
+            setCell(11, 6, "At Taka", styleTblHdr11);
+            setCell(11, 7, "Cash", styleTblHdr11);
+            setCell(11, 8, "Stores", styleTblHdr11);
+            setCell(11, 10, "Total", styleTblHdr11);
+            setCell(11, 11, "Capital Taka", styleTblHdr9Vertical);
+            setCell(11, 12, "Description", styleTblHdr9);
+            setCell(11, 14, "Revenue Taka", styleTblHdr9Vertical);
+            setCell(11, 15, "Deposit Taka", styleTblHdr9Vertical);
+
+            // Row 12 titles (Columns 11, 12 = Debit Taka [c=12], Credit Taka [c=13] have vertical textRotation: 90)
+            setCell(12, 8, "To be Purchased Taka", styleTblHdr9);
+            setCell(12, 9, "In Stock Taka", styleTblHdr9);
+            setCell(12, 12, "Debit Taka", styleTblHdr9Vertical);
+            setCell(12, 13, "Credit Taka", styleTblHdr9Vertical);
+
+            // Row Heights (dynamically expand Row 7/8 if long Name of Work or Tender Ref is entered)
+            const workLines = Math.max(1, Math.ceil(nameOfWorkText.length / 115));
+            const refLines = Math.max(1, Math.ceil(tenderRefText.length / 65));
+
+            const rowHeights = [];
+            rowHeights[0] = { hpt: 20 };
+            rowHeights[1] = { hpt: 16 };
+            rowHeights[2] = { hpt: 15 };
+            rowHeights[3] = { hpt: 15 };
+            rowHeights[4] = { hpt: 15 };
+            rowHeights[5] = { hpt: 12 };
+            rowHeights[6] = { hpt: 10 };
+            rowHeights[7] = { hpt: Math.max(32, workLines * 16 + 8) };
+            rowHeights[8] = { hpt: Math.max(16, refLines * 15 + 4) };
+            rowHeights[9] = { hpt: 8 };
+            rowHeights[10] = { hpt: 16 };
+            rowHeights[11] = { hpt: 15 };
+            rowHeights[12] = { hpt: 68 };
+
             let sumGross = 0;
-
             scheduleItems.forEach((item, idx) => {
-                sumBasic += item.totalBasic;
-                sumNet += item.netReceivable;
-                sumTax += item.taxAmount;
-                sumGross += item.grossEstimate;
+                const r = 13 + idx;
+                const unitGrossRate = item.qty > 0 ? (item.grossEstimate / item.qty) : item.grossEstimate;
+                const rowGross = Number(item.grossEstimate.toFixed(decimalPlaces));
+                sumGross += rowGross;
 
-                wsData.push([
-                    idx + 1,
-                    item.description,
-                    item.category,
-                    Number(item.basicUnit.toFixed(decimalPlaces)),
-                    item.qty,
-                    Number(item.totalBasic.toFixed(decimalPlaces)),
-                    item.profitPct,
-                    item.overheadPct,
-                    Number(item.netReceivable.toFixed(decimalPlaces)),
-                    Number(item.effectiveMarkupPct.toFixed(decimalPlaces)),
-                    item.taxPct,
-                    Number(item.taxAmount.toFixed(decimalPlaces)),
-                    Number(item.grossEstimate.toFixed(decimalPlaces))
-                ]);
+                setCell(r, 2, idx + 1, styleCellSL, "n");
+                setCell(r, 3, item.description, styleCellDesc, "s");
+                setCell(r, 4, Number(item.qty), styleCellQty, "n");
+                setCell(r, 5, item.unit || "Nos.", styleCellUnit, "s");
+                setCell(r, 6, Number(unitGrossRate.toFixed(decimalPlaces)), styleCellRate, "n");
+                setCell(r, 7, rowGross, styleCellMoney, "n");
+                setCell(r, 8, "", styleCellBlankBorder, "s");
+                setCell(r, 9, "", styleCellBlankBorder, "s");
+                setCell(r, 10, rowGross, styleCellMoney, "n");
+                for (let c = 11; c <= 15; c++) {
+                    setCell(r, c, "", styleCellBlankBorder, "s");
+                }
+                setCell(r, 16, item.remarks || "", styleCellRemarks, "s");
+
+                const descLines = Math.max(2, Math.ceil((item.description || "").length / 38));
+                const remLines = Math.max(1, Math.ceil((item.remarks || "").length / 10));
+                const maxLines = Math.max(descLines, remLines);
+                rowHeights[r] = { hpt: Math.max(32, maxLines * 15 + 10) };
             });
 
-            wsData.push([
-                "",
-                "Grand Total (সর্বমোট)",
-                "",
-                "",
-                "",
-                Number(sumBasic.toFixed(decimalPlaces)),
-                "",
-                "",
-                Number(sumNet.toFixed(decimalPlaces)),
-                "",
-                "",
-                Number(sumTax.toFixed(decimalPlaces)),
-                Number(sumGross.toFixed(decimalPlaces))
-            ]);
+            // Total Row immediately after items
+            const totalRowIdx = 13 + scheduleItems.length;
+            const roundedTotal = Number(sumGross.toFixed(decimalPlaces));
+            for (let c = 2; c <= 6; c++) {
+                setCell(totalRowIdx, c, "", styleTotalBlank, "s");
+            }
+            setCell(totalRowIdx, 7, roundedTotal, styleTotalAmount, "n");
+            setCell(totalRowIdx, 8, "  Total =", styleTotalLabel, "s");
+            setCell(totalRowIdx, 9, "", styleTotalBlank, "s");
+            setCell(totalRowIdx, 10, roundedTotal, styleTotalAmount, "n");
+            for (let c = 11; c <= 16; c++) {
+                setCell(totalRowIdx, c, "", styleTotalBlank, "s");
+            }
+            rowHeights[totalRowIdx] = { hpt: 22 };
 
-            const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            rowHeights[totalRowIdx + 1] = { hpt: 14 };
+            rowHeights[totalRowIdx + 2] = { hpt: 14 };
+            rowHeights[totalRowIdx + 3] = { hpt: 14 };
 
-            // Set clean column widths
-            ws['!cols'] = [
-                { wch: 6 },   // SL
-                { wch: 42 },  // Item Description
-                { wch: 14 },  // Category
-                { wch: 18 },  // Basic Unit Rate
-                { wch: 10 },  // Quantity
-                { wch: 18 },  // Total Basic Cost
-                { wch: 11 },  // Profit %
-                { wch: 19 },  // Overhead %
-                { wch: 18 },  // Net Receivable
-                { wch: 18 },  // Effective Markup %
-                { wch: 13 },  // VAT + AIT %
-                { wch: 19 },  // VAT + AIT Amount
-                { wch: 20 }   // Gross Estimate
+            // Signatory Block on Right Side (Cols 10 to 16)
+            const sigStartRow = totalRowIdx + 4;
+            for (let r = sigStartRow; r <= sigStartRow + 2; r++) {
+                for (let c = 10; c <= 16; c++) {
+                    const val = (r === sigStartRow && c === 10)
+                        ? "( Md. Amir Hossain )\nDivisional Electrical Engineer\nBangladesh Railway, Pahartali, Chattogram."
+                        : "";
+                    setCell(r, c, val, styleSignatory, "s");
+                }
+                rowHeights[r] = { hpt: 17 };
+            }
+
+            const lastRowIdx = sigStartRow + 2;
+
+            ws['!ref'] = XLSX.utils.encode_range({
+                s: { r: 0, c: 0 },
+                e: { r: lastRowIdx, c: 16 }
+            });
+
+            ws['!merges'] = [
+                { s: { r: 2, c: 2 }, e: { r: 2, c: 16 } },
+                { s: { r: 3, c: 2 }, e: { r: 3, c: 16 } },
+                { s: { r: 4, c: 2 }, e: { r: 4, c: 16 } },
+                { s: { r: 5, c: 2 }, e: { r: 5, c: 16 } },
+                { s: { r: 6, c: 2 }, e: { r: 6, c: 16 } },
+                { s: { r: 7, c: 2 }, e: { r: 7, c: 16 } },
+                { s: { r: 8, c: 2 }, e: { r: 8, c: 11 } },
+                { s: { r: 8, c: 13 }, e: { r: 8, c: 16 } },
+                { s: { r: 10, c: 2 }, e: { r: 12, c: 2 } },
+                { s: { r: 10, c: 3 }, e: { r: 12, c: 3 } },
+                { s: { r: 10, c: 4 }, e: { r: 12, c: 4 } },
+                { s: { r: 10, c: 5 }, e: { r: 12, c: 5 } },
+                { s: { r: 11, c: 6 }, e: { r: 12, c: 6 } },
+                { s: { r: 10, c: 7 }, e: { r: 10, c: 10 } },
+                { s: { r: 11, c: 7 }, e: { r: 12, c: 7 } },
+                { s: { r: 11, c: 8 }, e: { r: 11, c: 9 } },
+                { s: { r: 11, c: 10 }, e: { r: 12, c: 10 } },
+                { s: { r: 10, c: 11 }, e: { r: 10, c: 15 } },
+                { s: { r: 11, c: 11 }, e: { r: 12, c: 11 } },
+                { s: { r: 11, c: 12 }, e: { r: 11, c: 13 } },
+                { s: { r: 11, c: 14 }, e: { r: 12, c: 14 } },
+                { s: { r: 11, c: 15 }, e: { r: 12, c: 15 } },
+                { s: { r: 10, c: 16 }, e: { r: 12, c: 16 } },
+                { s: { r: totalRowIdx, c: 2 }, e: { r: totalRowIdx, c: 6 } },
+                { s: { r: totalRowIdx, c: 8 }, e: { r: totalRowIdx, c: 9 } },
+                { s: { r: totalRowIdx, c: 11 }, e: { r: totalRowIdx, c: 16 } },
+                { s: { r: sigStartRow, c: 10 }, e: { r: sigStartRow + 2, c: 16 } }
             ];
 
-            XLSX.utils.book_append_sheet(wb, ws, "Estimate Schedule");
+            // Exact reference column widths calibrated for A4 Landscape printing
+            ws['!cols'] = [
+                { wch: 0.1 },    // Col A
+                { wch: 0.1 },    // Col B
+                { wch: 3.70 },   // Col C (1): SL No.
+                { wch: 35.00 },  // Col D (2): Description
+                { wch: 4.50 },   // Col E (3): Quantity
+                { wch: 6.00 },   // Col F (4): Unit
+                { wch: 12.00 },  // Col G (5): Rate (At Taka)
+                { wch: 14.00 },  // Col H (6): Cost (Cash)
+                { wch: 5.00 },   // Col I (7): Stores (To be Purchased Taka)
+                { wch: 5.00 },   // Col J (8): Stores (In Stock Taka)
+                { wch: 14.00 },  // Col K (9): Cost (Total)
+                { wch: 4.0 },    // Col L (10): Capital Taka
+                { wch: 4.0 },    // Col M (11): Debit Taka
+                { wch: 4.0 },    // Col N (12): Credit Taka
+                { wch: 4.0 },    // Col O (13): Revenue Taka
+                { wch: 4.0 },    // Col P (14): Deposit Taka
+                { wch: 10.00 }   // Col Q (15): Remarks
+            ];
+
+            ws['!rows'] = rowHeights;
+
+            ws['!margins'] = {
+                left: 0.25,
+                right: 0.25,
+                top: 0.3,
+                bottom: 0.3,
+                header: 0.15,
+                footer: 0.15
+            };
+
+            ws['!sheetPr'] = {
+                pageSetUpPr: { fitToPage: true }
+            };
+
+            ws['!pageSetup'] = {
+                orientation: 'landscape',
+                paperSize: 9,        // A4
+                fitToWidth: 1,       // 1 page wide
+                fitToHeight: 0,      // Automatic pages tall
+                fitToPage: true
+            };
+
+            const XL = window.XLSXStyle || XLSX;
+            const wb = XL.utils.book_new();
+            XL.utils.book_append_sheet(wb, ws, "Official Estimate");
+
+            wb.Workbook = {
+                Names: [
+                    {
+                        Name: "_xlnm.Print_Area",
+                        Sheet: 0,
+                        Ref: `'Official Estimate'!$C$1:$Q$${lastRowIdx + 1}`
+                    }
+                ]
+            };
+
+            const now = new Date();
             const fileDate = now.toISOString().slice(0, 10);
-            XLSX.writeFile(wb, `Official_Cost_Estimate_V-1.10_${fileDate}.xlsx`);
-            showToast('MS Excel (.xlsx) ফাইল ডাউনলোড হয়েছে!');
+            XL.writeFile(wb, `Official_Cost_Estimate_BR_${fileDate}.xlsx`);
+            showToast('A4 Landscape রেডি অফিসিয়াল Excel (.xlsx) ফাইল ডাউনলোড হয়েছে!');
         }
 
         // Print Handler
@@ -1217,6 +2092,311 @@
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
             }, 2600);
+        }
+
+        // ============================================================
+        // EXTERNAL ESTIMATE FILE (.XLS / .XLSX / .CSV) -> E-GP CSV CONVERTER
+        // ============================================================
+        let externalParsedItems = [];
+        let externalConverterMode = 'Goods';
+        let externalUploadedFileName = '';
+        let externalHadSlCorrection = false;
+
+        function openExternalCsvModal() {
+            externalConverterMode = activeTenderMode === 'Works' ? 'Works' : 'Goods';
+            syncExternalModeUI();
+            const modal = document.getElementById('ext-csv-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeExternalCsvModal() {
+            const modal = document.getElementById('ext-csv-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setExternalConverterMode(mode) {
+            externalConverterMode = mode === 'Works' ? 'Works' : 'Goods';
+            activeTenderMode = externalConverterMode;
+            syncExternalModeUI();
+            updateCsvModeBadge();
+        }
+
+        function syncExternalModeUI() {
+            const goodsBtn = document.getElementById('ext-mode-goods-btn');
+            const worksBtn = document.getElementById('ext-mode-works-btn');
+            const goodsOpts = document.getElementById('ext-goods-options');
+            const badge = document.getElementById('ext-modal-mode-badge');
+
+            if (externalConverterMode === 'Works') {
+                worksBtn.className = 'py-1.5 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition';
+                goodsBtn.className = 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
+                goodsOpts.classList.add('hidden');
+                badge.textContent = 'Mode: Works (BOQ)';
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30';
+            } else {
+                goodsBtn.className = 'py-1.5 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition';
+                worksBtn.className = 'py-1.5 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
+                goodsOpts.classList.remove('hidden');
+                badge.textContent = 'Mode: Goods (e-PG2-3A)';
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+            }
+        }
+
+        function handleExternalFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (typeof XLSX === 'undefined') {
+                showToast('Excel পার্সার লোড হয়নি, অনুগ্রহ করে ইন্টারনেট সংযোগ যাচাই করুন।');
+                return;
+            }
+
+            externalUploadedFileName = file.name.replace(/\.[^/.]+$/, '');
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const XLReader = window.XLSXReader || XLSX;
+                    const wb = XLReader.read(data, { type: 'array' });
+                    const sheetName = wb.SheetNames.includes('Official Estimate') ? 'Official Estimate' : wb.SheetNames[0];
+                    const ws = wb.Sheets[sheetName];
+                    const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+                    parseExternalEstimateGrid(grid);
+                    renderExternalPreview();
+                } catch (err) {
+                    console.error(err);
+                    showToast('ফাইলটি পড়তে সমস্যা হয়েছে। সঠিক .xls, .xlsx বা .csv ফাইল দিন।');
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        function parseExternalEstimateGrid(grid) {
+            externalParsedItems = [];
+            externalHadSlCorrection = false;
+
+            if (!Array.isArray(grid) || grid.length === 0) return;
+
+            // Detect header row containing Description / Quantity / Unit if present
+            let headerRowIdx = -1;
+            let descCol = -1;
+            let qtyCol = -1;
+            let unitCol = -1;
+            let slCol = -1;
+
+            for (let r = 0; r < Math.min(grid.length, 25); r++) {
+                const row = grid[r] || [];
+                for (let c = 0; c < row.length; c++) {
+                    const cellText = String(row[c] || '').trim().toLowerCase();
+                    if (cellText === 'sl no.' || cellText === 'sl no' || cellText === 'sl.' || cellText === 'item no.' || cellText === 'item no') {
+                        if (slCol === -1) slCol = c;
+                    }
+                    if (cellText === 'description' || cellText === 'description of item' || cellText.includes('description')) {
+                        if (descCol === -1) descCol = c;
+                    }
+                    if (cellText === 'quantity' || cellText === 'qty') {
+                        if (qtyCol === -1) qtyCol = c;
+                    }
+                    if (cellText === 'unit' || cellText === 'measurement unit') {
+                        if (unitCol === -1) unitCol = c;
+                    }
+                }
+                if (descCol !== -1 && qtyCol !== -1) {
+                    headerRowIdx = r;
+                    break;
+                }
+            }
+
+            // Fallback defaults for standard Official Cost Estimate layout (Col C=2 SL, Col D=3 Desc, Col E=4 Qty, Col F=5 Unit)
+            if (slCol === -1) slCol = 2;
+            if (descCol === -1) descCol = 3;
+            if (qtyCol === -1) qtyCol = 4;
+            if (unitCol === -1) unitCol = 5;
+
+            const startRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
+            let expectedSeq = 1;
+
+            for (let r = startRow; r < grid.length; r++) {
+                const row = grid[r] || [];
+                const rawDesc = String(row[descCol] ?? '').replace(/\r\n/g, '\n').trim();
+                const rawQty = row[qtyCol];
+                const rawUnit = String(row[unitCol] ?? '').trim();
+                const rawSl = String(row[slCol] ?? '').trim();
+
+                // Skip empty or summary/total rows
+                const lowerDesc = rawDesc.toLowerCase();
+                if (!rawDesc) continue;
+                if (lowerDesc === 'total' || lowerDesc.startsWith('total =') || lowerDesc.startsWith('grand total')) continue;
+
+                const parsedQty = parseFloat(String(rawQty ?? '').replace(/,/g, ''));
+                if (isNaN(parsedQty) || parsedQty <= 0) continue;
+
+                // Check serial number validity & auto-correct missing/out-of-sequence serial numbers
+                const numericSl = parseInt(rawSl, 10);
+                const hasValidSl = !isNaN(numericSl) && String(numericSl) === rawSl.replace(/^0+/, '') && numericSl > 0;
+                if (!hasValidSl || numericSl !== expectedSeq) {
+                    externalHadSlCorrection = true;
+                }
+
+                externalParsedItems.push({
+                    autoSl: expectedSeq,
+                    origSl: rawSl || '—',
+                    description: rawDesc,
+                    unit: rawUnit || 'Nos.',
+                    qty: parsedQty
+                });
+
+                expectedSeq++;
+            }
+        }
+
+        function renumberExternalItems() {
+            externalParsedItems.forEach((item, idx) => {
+                item.autoSl = idx + 1;
+            });
+        }
+
+        function renderExternalPreview() {
+            renumberExternalItems();
+            const summaryEl = document.getElementById('ext-parse-summary');
+            const statsEl = document.getElementById('ext-file-stats');
+            const noticeEl = document.getElementById('ext-sl-notice');
+            const wrapperEl = document.getElementById('ext-preview-wrapper');
+            const tbodyEl = document.getElementById('ext-preview-tbody');
+            const dlBtn = document.getElementById('ext-download-btn');
+
+            if (externalParsedItems.length === 0) {
+                summaryEl.classList.add('hidden');
+                wrapperEl.classList.add('hidden');
+                dlBtn.disabled = true;
+                showToast('ফাইলে বৈধ কোনো আইটেম পাওয়া যায়নি।');
+                return;
+            }
+
+            summaryEl.classList.remove('hidden');
+            summaryEl.classList.add('flex');
+            wrapperEl.classList.remove('hidden');
+            dlBtn.disabled = false;
+
+            statsEl.textContent = `মোট বৈধ আইটেম পাওয়া গেছে: ${externalParsedItems.length} টি`;
+            noticeEl.textContent = externalHadSlCorrection
+                ? '✓ মিসিং/অসংগত সিরিয়াল নম্বর 1, 2, 3... ক্রমে অটো-কারেকশন করা হয়েছে'
+                : '✓ সিরিয়াল নম্বর 1..' + externalParsedItems.length + ' ক্রমে সঠিক রয়েছে';
+
+            tbodyEl.innerHTML = externalParsedItems.map((item, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-2.5 text-center font-bold text-emerald-700 font-mono">${item.autoSl}</td>
+                    <td class="py-2 px-2 text-center text-slate-400 font-mono">${escapeHtml(item.origSl)}</td>
+                    <td class="py-2 px-2.5">
+                        <textarea rows="2" oninput="externalParsedItems[${idx}].description = this.value"
+                            class="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 font-bengali resize-y">${escapeHtml(item.description)}</textarea>
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="text" value="${escapeHtml(item.unit)}" oninput="externalParsedItems[${idx}].unit = this.value"
+                            class="w-full px-2 py-1 text-xs text-center font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="number" value="${item.qty}" min="0" step="any" oninput="externalParsedItems[${idx}].qty = parseFloat(this.value) || 0"
+                            class="no-wheel w-full px-2 py-1 text-xs text-right font-mono font-bold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500">
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                        <button type="button" onclick="removeExternalItem(${idx})" class="text-slate-400 hover:text-rose-600 font-bold text-sm" title="মুছে ফেলুন">&times;</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            disableScrollOnNumberInputs();
+        }
+
+        function removeExternalItem(index) {
+            externalParsedItems.splice(index, 1);
+            renderExternalPreview();
+        }
+
+        function downloadExternalConvertedCSV() {
+            if (externalParsedItems.length === 0) {
+                showToast('CSV তৈরির জন্য কোনো আইটেম নেই।');
+                return;
+            }
+
+            renumberExternalItems();
+
+            let headers = [];
+            let rows = [];
+            let filePrefix = '';
+
+            if (externalConverterMode === 'Works') {
+                headers = [
+                    "Item no.",
+                    "Group",
+                    "Item Code (if any)",
+                    "Description of Item",
+                    "Measurement Unit",
+                    "Quantity"
+                ];
+
+                rows = externalParsedItems.map((item, idx) => [
+                    idx + 1,
+                    "N/A",
+                    "N/A",
+                    String(item.description || '').trim(),
+                    String(item.unit || 'Nos.').trim() || 'Nos.',
+                    Number(item.qty || 0).toFixed(3)
+                ]);
+
+                filePrefix = 'eGP_Works_BOQ';
+            } else {
+                const pointOfCompletion = (document.getElementById('ext-point-completion')?.value || '').trim() || "DEE (Workshop) Office";
+                const completionDays = parseInt(document.getElementById('ext-completion-days')?.value, 10) || 120;
+
+                headers = [
+                    "Item No.",
+                    "Description of Item",
+                    "Measurement Unit",
+                    "Quantity",
+                    "Point of Completion",
+                    "Completion Period (in days)"
+                ];
+
+                rows = externalParsedItems.map((item, idx) => [
+                    idx + 1,
+                    String(item.description || '').trim(),
+                    String(item.unit || 'Nos.').trim() || 'Nos.',
+                    Number(item.qty || 0).toFixed(3),
+                    pointOfCompletion,
+                    completionDays
+                ]);
+
+                filePrefix = 'eGP_Goods_ePG2_3A';
+            }
+
+            const csvLines = [
+                headers.map(csvEscape).join(','),
+                ...rows.map(row => row.map(csvEscape).join(','))
+            ];
+
+            const csvContent = csvLines.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const now = new Date();
+            const fileDate = now.toISOString().slice(0, 10);
+            const baseName = externalUploadedFileName ? `${filePrefix}_${externalUploadedFileName.slice(0, 35)}` : `${filePrefix}_${fileDate}`;
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${baseName}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`${externalConverterMode === 'Works' ? 'Works BOQ' : 'Goods (e-PG2-3A)'} CSV ফাইল ডাউনলোড হয়েছে!`);
         }
 
         // Initialize on page load
