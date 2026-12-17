@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Official Cost Estimate and Gross Off Calculator V-1.24</title>
+    <title>Official Cost Estimate and Gross Off Calculator V-1.26</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- xlsx-js-style CDN for real MS Excel (.xlsx) generation with full Borders, Fonts, Alignment, WrapText & Page Setup -->
@@ -185,7 +185,7 @@
                             </h1>
                             <div class="mt-1.5 text-xs sm:text-sm text-indigo-200 leading-snug border-l-2 border-indigo-400 pl-2.5">
                                 <p class="font-semibold text-white">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
-                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.24</span></p>
+                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.26</span></p>
                             </div>
                         </div>
                     </div>
@@ -225,7 +225,7 @@
             <div class="text-right text-[11px] text-slate-700 leading-snug shrink-0">
                 <p class="font-bold text-slate-900">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
                 <p class="font-medium text-slate-800">Bangladesh Railway</p>
-                <p class="font-mono text-[10px] text-slate-600">V-1.24 <span class="mx-1">|</span> <span id="print-date"></span></p>
+                <p class="font-mono text-[10px] text-slate-600">V-1.26 <span class="mx-1">|</span> <span id="print-date"></span></p>
             </div>
         </div>
     </div>
@@ -620,9 +620,10 @@
         <!-- ======================================================= -->
         <section class="max-w-6xl mx-auto w-full bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 no-print">
             <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-2.5">
-                <!-- 1. Item Name Box -->
-                <input type="text" id="fwd-item-name" placeholder="Item Name / আইটেমের নাম"
-                    class="flex-grow min-w-0 px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
+                <!-- 1. Item Name Box (Multi-line wrap + vertical drag resize) -->
+                <textarea rows="2" id="fwd-item-name" placeholder="Item Name / আইটেমের নাম"
+                    title="বড় লেখা পেস্ট করলে একাধিক লাইনে দেখা যাবে; নিচের প্রান্ত ড্র্যাগ করে উচ্চতা বাড়াতে পারবেন"
+                    class="flex-grow min-w-0 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali leading-snug resize-y"></textarea>
 
                 <!-- 2. Quantity Box (Synced 2-Way with Forward Calculator Quantity) -->
                 <div class="w-full lg:w-28 shrink-0">
@@ -919,7 +920,7 @@
                 সরকারি ক্রয় প্রাক্কলন (Official Cost Estimate) • Gross-Up &amp; Gross-Off Calculation Tool
             </p>
             <p class="font-semibold text-slate-700">
-                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.24</span>
+                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.26</span>
             </p>
         </div>
     </footer>
@@ -1260,7 +1261,8 @@
             const remarksInput = document.getElementById('fwd-item-remarks');
 
             const defaultName = `Estimate Item #${scheduleItems.length + 1}`;
-            const description = nameInput.value.trim() || defaultName;
+            const cleanedName = String(nameInput.value || '').replace(/\s*\r?\n+\s*/g, ' ').trim();
+            const description = cleanedName || defaultName;
             const remarks = remarksInput.value.trim();
 
             scheduleItems.push({
@@ -1847,7 +1849,7 @@
                 setCell(8, c, c === 13 ? tenderIdText : "", styleMetaRight);
             }
 
-            // Table Headers (Rows 10, 11, 12 across Cols 2 to 16)
+            // Table Headers (Rows 10, 11, 12 across Cols 2 to 16 -> 1-based Excel rows 11:13)
             for (let r = 10; r <= 12; r++) {
                 for (let c = 2; c <= 16; c++) {
                     const use9 = (c >= 11 && c <= 15) || (r === 12 && (c === 8 || c === 9));
@@ -2000,23 +2002,28 @@
                 { wch: 0.1 },    // Col A
                 { wch: 0.1 },    // Col B
                 { wch: 3.70 },   // Col C (1): SL No.
-                { wch: 35.00 },  // Col D (2): Description
+                { wch: 51.00 },  // Col D (2): Description
                 { wch: 4.50 },   // Col E (3): Quantity
                 { wch: 6.00 },   // Col F (4): Unit
-                { wch: 12.00 },  // Col G (5): Rate (At Taka)
-                { wch: 14.00 },  // Col H (6): Cost (Cash)
+                { wch: 8.50 },  // Col G (5): Rate (At Taka)
+                { wch: 8.50 },  // Col H (6): Cost (Cash)
                 { wch: 5.00 },   // Col I (7): Stores (To be Purchased Taka)
                 { wch: 5.00 },   // Col J (8): Stores (In Stock Taka)
-                { wch: 14.00 },  // Col K (9): Cost (Total)
+                { wch: 8.50 },  // Col K (9): Cost (Total)
                 { wch: 4.0 },    // Col L (10): Capital Taka
                 { wch: 4.0 },    // Col M (11): Debit Taka
                 { wch: 4.0 },    // Col N (12): Credit Taka
                 { wch: 4.0 },    // Col O (13): Revenue Taka
                 { wch: 4.0 },    // Col P (14): Deposit Taka
-                { wch: 10.00 }   // Col Q (15): Remarks
+                { wch: 9.50 }   // Col Q (15): Remarks
             ];
 
             ws['!rows'] = rowHeights;
+
+            // Repeat ONLY the table header rows (0-based rows 10..12 => 1-based rows $11:$13) on every printed page
+            ws['!printTitles'] = {
+                rows: [10, 12]
+            };
 
             ws['!margins'] = {
                 left: 0.25,
@@ -2049,6 +2056,11 @@
                         Name: "_xlnm.Print_Area",
                         Sheet: 0,
                         Ref: `'Official Estimate'!$C$1:$Q$${lastRowIdx + 1}`
+                    },
+                    {
+                        Name: "_xlnm.Print_Titles",
+                        Sheet: 0,
+                        Ref: `'Official Estimate'!$11:$13`
                     }
                 ]
             };
@@ -2056,7 +2068,7 @@
             const now = new Date();
             const fileDate = now.toISOString().slice(0, 10);
             XL.writeFile(wb, `Official_Cost_Estimate_BR_${fileDate}.xlsx`);
-            showToast('A4 Landscape রেডি অফিসিয়াল Excel (.xlsx) ফাইল ডাউনলোড হয়েছে!');
+            showToast('প্রতি পৃষ্ঠায় টেবিল হেডার রিপিটসহ A4 Landscape Excel (.xlsx) ডাউনলোড হয়েছে!');
         }
 
         // Print Handler
