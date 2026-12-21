@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Official Cost Estimate and Gross Off Calculator V-1.29</title>
+    <title>Official Cost Estimate and Gross Off Calculator V-1.32</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- xlsx-js-style CDN for real MS Excel (.xlsx) generation with full Borders, Fonts, Alignment, WrapText & Page Setup -->
@@ -185,7 +185,7 @@
                             </h1>
                             <div class="mt-1.5 text-xs sm:text-sm text-indigo-200 leading-snug border-l-2 border-indigo-400 pl-2.5">
                                 <p class="font-semibold text-white">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
-                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.29</span></p>
+                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.32</span></p>
                             </div>
                         </div>
                     </div>
@@ -225,7 +225,7 @@
             <div class="text-right text-[11px] text-slate-700 leading-snug shrink-0">
                 <p class="font-bold text-slate-900">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
                 <p class="font-medium text-slate-800">Bangladesh Railway</p>
-                <p class="font-mono text-[10px] text-slate-600">V-1.29 <span class="mx-1">|</span> <span id="print-date"></span></p>
+                <p class="font-mono text-[10px] text-slate-600">V-1.32 <span class="mx-1">|</span> <span id="print-date"></span></p>
             </div>
         </div>
     </div>
@@ -277,12 +277,12 @@
                             <h3 class="text-lg font-bold font-bengali leading-tight">Goods / Works (প্রাক্কলিত ব্যয় নির্ণয়)</h3>
                         </div>
                     </div>
-                    <!-- Quick VAT Preset Pills (Also sets active CSV Export Mode) -->
+                    <!-- Quick VAT Preset Pills (Card-only VAT+AIT preset) -->
                     <div class="flex items-center gap-1 bg-emerald-950/50 p-1 rounded-xl border border-emerald-400/30 shrink-0">
-                        <button type="button" onclick="setFwdTaxPreset(15)" id="fwd-preset-15" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white transition" title="Set VAT+AIT to 15% (Goods Mode)">
+                        <button type="button" onclick="setFwdTaxPreset(15)" id="fwd-preset-15" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white transition" title="Set VAT+AIT to 15% (Goods)">
                             Goods 15%
                         </button>
-                        <button type="button" onclick="setFwdTaxPreset(20)" id="fwd-preset-20" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition" title="Set VAT+AIT to 20% (Works Mode)">
+                        <button type="button" onclick="setFwdTaxPreset(20)" id="fwd-preset-20" class="px-2 py-0.5 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition" title="Set VAT+AIT to 20% (Works)">
                             Works 20%
                         </button>
                     </div>
@@ -689,7 +689,7 @@
             <div class="px-5 py-3.5 bg-slate-100/70 border-b border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 no-print">
                 <div class="md:col-span-6">
                     <label for="meta-name-of-work" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">
-                        Name of Work (Optional — Excel Export)
+                        Name of Work (Optional — OCE Export)
                     </label>
                     <input type="text" id="meta-name-of-work" placeholder="কাজের নাম লিখুন (ফাঁকা রাখলে Excel-এ শুধু Name of Work: থাকবে)"
                         class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali">
@@ -716,46 +716,55 @@
                         <h3 class="text-base sm:text-lg font-bold text-slate-800 font-bengali">
                             প্রাক্কলিত আইটেম তালিকা (Estimate Schedule / BOQ)
                         </h3>
-                        <span id="csv-mode-badge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
-                            CSV Mode: Goods (Price Schedule)
-                        </span>
                     </div>
                     <p class="text-xs text-slate-500 font-bengali mt-1">
                         উপরের বার থেকে আইটেম যোগ করুন; প্রয়োজনে নিচের তালিকার Item Description, Basic Rate, Qty এবং Unit সরাসরি পরিবর্তন করতে পারবেন
                     </p>
                 </div>
 
-                <!-- Single-row action bar: Clear All | Add Excel File to Convert CSV | Export to CSV | Export to Technical Spec CSV | Export to Excel | Print Estimate Sheet -->
-                <div class="flex flex-nowrap items-center justify-end gap-2 w-full overflow-x-auto pb-0.5 no-print">
-                    <button type="button" onclick="clearSchedule()" id="clear-schedule-btn" class="hidden whitespace-nowrap inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition shrink-0">
+                <!-- Single-row action bar -->
+                <div class="flex flex-nowrap items-center justify-end gap-1.5 w-full overflow-x-auto pb-0.5 no-print">
+                    <button type="button" onclick="clearSchedule()" id="clear-schedule-btn" class="hidden whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition shrink-0">
                         Clear All
                     </button>
-                    <button type="button" onclick="openExternalCsvModal()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0 font-bengali" title="এক্সটার্নাল Estimate Excel/CSV ফাইল আপলোড করে সরাসরি Goods বা Works CSV তৈরি করুন">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="openExternalCsvModal()" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0 font-bengali" title="এক্সটার্নাল Estimate Excel/CSV ফাইল আপলোড করে সরাসরি CSV তৈরি করুন">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                         </svg>
                         Add Excel File to Convert CSV
                     </button>
-                    <button type="button" onclick="exportToCSV()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export e-GP Upload Ready CSV (Goods Price Schedule / Works BOQ)">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="exportToCSV('Goods')" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Goods Price Schedule CSV">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                         </svg>
-                        Export to CSV
+                        Export to Price Schedule CSV
                     </button>
-                    <button type="button" onclick="exportTechSpecCSV()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Goods Technical Specification CSV (Form e-PG2-4)">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="exportToCSV('Works')" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Works BOQ CSV">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Export to BOQ CSV
+                    </button>
+                    <button type="button" onclick="exportTechSpecCSV('RFQ')" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Goods Technical Specification CSV for RFQ (3-column format)">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        Export to Technical Spec CSV
+                        Tech Spec (RFQ) CSV
                     </button>
-                    <button type="button" onclick="exportToExcel()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Official Bangladesh Railway Cost Estimate Excel (A4 Landscape)">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="exportTechSpecCSV('OTM')" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-cyan-700 hover:bg-cyan-800 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Goods Technical Specification CSV for OTM (4-column Form e-PG2-4)">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Tech Spec (OTM) CSV
+                    </button>
+                    <button type="button" onclick="exportToExcel()" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0" title="Export Official Cost Estimate (OCE) Excel (A4 Landscape)">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        Export to Excel
+                        Export to OCE
                     </button>
-                    <button type="button" onclick="printEstimate()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="printEstimate()" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                         </svg>
                         Print Estimate Sheet
@@ -811,7 +820,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">External File → CSV</span>
-                        <span id="ext-modal-mode-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Mode: Goods (Price Schedule)</span>
+                        <span id="ext-modal-mode-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Mode: Price Schedule CSV</span>
                     </div>
                     <h3 class="text-base sm:text-lg font-bold font-bengali mt-1">
                         এক্সটার্নাল Estimate ফাইল থেকে সরাসরি CSV রূপান্তর
@@ -827,17 +836,17 @@
             <!-- Modal Body -->
             <div class="p-5 overflow-y-auto space-y-4 flex-grow">
                 <p class="text-xs sm:text-sm text-slate-600 font-bengali leading-relaxed bg-amber-50/80 border border-amber-200 rounded-xl p-3">
-                    আগে তৈরি করা কোনো <strong>Official Cost Estimate</strong> ফাইল (<code>.xls</code>, <code>.xlsx</code>, <code>.csv</code>) ড্র্যাগ অ্যান্ড ড্রপ করুন বা Choose File দিয়ে আপলোড করুন। নিচের BOQ টেবিলে কোনো আইটেম না থাকলেও এটি কাজ করবে, ফাইলের সিরিয়াল নম্বর মিস থাকলেও <strong>1, 2, 3...</strong> ক্রমে অটো-কারেকশন করবে, এবং <strong>Goods (Technical Spec)</strong> মোডে <strong>Detailed Technical Specification</strong> থেকে মূল <strong>Name of Goods</strong> অটোমেটিক আলাদা করে নেবে।
+                    আগে তৈরি করা কোনো <strong>Official Cost Estimate</strong> ফাইল (<code>.xls</code>, <code>.xlsx</code>, <code>.csv</code>) ড্র্যাগ অ্যান্ড ড্রপ করুন বা Choose File দিয়ে আপলোড করুন। নিচের BOQ টেবিলে কোনো আইটেম না থাকলেও এটি কাজ করবে, ফাইলের সিরিয়াল নম্বর মিস থাকলেও <strong>1, 2, 3...</strong> ক্রমে অটো-কারেকশন করবে, এবং <strong>Technical Spec</strong> মোডে <strong>Detailed Technical Specification</strong> থেকে মূল <strong>Name of Goods</strong> অটোমেটিক আলাদা করে নেবে।
                 </p>
 
                 <!-- Drag-and-Drop + Choose File Zone & Mode Selection Controls -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-                    <div class="md:col-span-5">
+                    <div class="md:col-span-4">
                         <div id="ext-dropzone"
                             ondragover="handleDropzoneDragOver(event)"
                             ondragleave="handleDropzoneDragLeave(event)"
                             ondrop="handleDropzoneDrop(event)"
-                            class="h-full border-2 border-dashed border-amber-400/80 bg-amber-50/40 hover:bg-amber-50/80 rounded-xl p-3.5 flex flex-col items-center justify-center text-center gap-2 transition">
+                            class="h-full border-2 border-dashed border-amber-400/80 bg-amber-50/40 hover:bg-amber-50/80 rounded-xl p-3 flex flex-col items-center justify-center text-center gap-2 transition">
                             <p class="text-xs font-bold text-slate-800 font-bengali">
                                 ফাইল টেনে এনে এখানে ছেড়ে দিন (Drag &amp; Drop)
                             </p>
@@ -845,7 +854,7 @@
                                 <label for="ext-file-input" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer transition">
                                     Choose File
                                 </label>
-                                <span id="ext-selected-filename" class="text-[11px] text-slate-600 font-medium truncate max-w-[180px]">
+                                <span id="ext-selected-filename" class="text-[11px] text-slate-600 font-medium truncate max-w-[160px]">
                                     .xls, .xlsx, .csv
                                 </span>
                             </div>
@@ -853,22 +862,26 @@
                         </div>
                     </div>
 
-                    <div class="md:col-span-7 flex flex-col justify-center">
+                    <div class="md:col-span-8 flex flex-col justify-center">
                         <label class="block text-xs font-bold text-slate-700 mb-1 font-bengali">
-                            CSV ফরম্যাট মোড (Goods / Technical Spec / Works)
+                            CSV ফরম্যাট মোড (Price Schedule / BOQ / Tech Spec)
                         </label>
-                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
                             <button type="button" id="ext-mode-goods-btn" onclick="setExternalConverterMode('Goods')"
-                                class="py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition">
-                                Goods (Price Schedule)
-                            </button>
-                            <button type="button" id="ext-mode-techspec-btn" onclick="setExternalConverterMode('TechSpec')"
-                                class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
-                                Goods (Technical Spec)
+                                class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-xs transition whitespace-nowrap">
+                                Price Schedule CSV
                             </button>
                             <button type="button" id="ext-mode-works-btn" onclick="setExternalConverterMode('Works')"
-                                class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
-                                Works (BOQ)
+                                class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-white transition whitespace-nowrap">
+                                BOQ CSV
+                            </button>
+                            <button type="button" id="ext-mode-techspec-rfq-btn" onclick="setExternalConverterMode('TechSpecRFQ')"
+                                class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-white transition whitespace-nowrap">
+                                Tech Spec (RFQ) CSV
+                            </button>
+                            <button type="button" id="ext-mode-techspec-otm-btn" onclick="setExternalConverterMode('TechSpecOTM')"
+                                class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-white transition whitespace-nowrap">
+                                Tech Spec (OTM) CSV
                             </button>
                         </div>
                     </div>
@@ -878,7 +891,7 @@
                 <div id="ext-goods-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                     <div>
                         <label for="ext-point-completion" class="block text-[11px] font-bold text-slate-600 mb-1">
-                            Point of Completion (Goods CSV)
+                            Point of Completion (Price Schedule CSV)
                         </label>
                         <input type="text" id="ext-point-completion" value="DEE (Workshop) Office"
                             class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
@@ -947,7 +960,7 @@
                 সরকারি ক্রয় প্রাক্কলন (Official Cost Estimate) • Gross-Up &amp; Gross-Off Calculation Tool
             </p>
             <p class="font-semibold text-slate-700">
-                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.29</span>
+                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.32</span>
             </p>
         </div>
     </footer>
@@ -956,15 +969,31 @@
     <script>
         // Application State
         let decimalPlaces = 3;
-        let activeTenderMode = 'Goods'; // 'Goods' (15% -> Price Schedule) or 'Works' (20% -> BOQ)
         let scheduleItems = [];
 
-        // Repair stray encoding artifacts like 'Âµ' -> 'µ', 'Â°' -> '°', 'Â±' -> '±' and collapse embedded line breaks to single space
+        // Repair stray encoding artifacts (mojibake like Âµ -> µ, Â° -> °, Â± -> ±, smart quotes, dashes) and collapse embedded line breaks
         function cleanSpecialChars(str) {
             return String(str ?? '')
-                .replace(/\u00C2(\u00B5|\u00B0|\u00B1)/g, '$1')
+                .replace(/\u00C2([\u00A0-\u00FF])/g, '$1')
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/[\u2013\u2014]/g, '-')
+                .replace(/\u00A0/g, ' ')
                 .replace(/[\r\n]+/g, ' ')
                 .replace(/\s{2,}/g, ' ');
+        }
+
+        // Recursion-safe ASCII sanitizer for e-GP CSV fields (preserves readable units like ohm/deg/u)
+        function toCsvSafeAscii(val) {
+            return cleanSpecialChars(val ?? '')
+                .replace(/\u00B5|\u03BC/g, 'u')
+                .replace(/\u00B0/g, ' deg ')
+                .replace(/\u00B1/g, '+/-')
+                .replace(/\u03A9/g, 'Ohm')
+                .replace(/\u00D7/g, 'x')
+                .replace(/[^\x20-\x7E]/g, ' ')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
         }
 
         // Extract main item name ("Name of Goods") from Detailed Technical Specification string
@@ -1064,12 +1093,10 @@
             renderSchedule();
         }
 
-        // Quick VAT+AIT presets on Left Card (Also switches active CSV Export Mode)
+        // Quick VAT+AIT presets on Left Card (Card-only; does not affect bottom CSV export buttons)
         function setFwdTaxPreset(taxVal) {
             document.getElementById('fwd-tax').value = taxVal;
-            activeTenderMode = Number(taxVal) === 20 ? 'Works' : 'Goods';
             updatePresetPills('fwd', taxVal);
-            updateCsvModeBadge();
             calculateForward();
         }
 
@@ -1078,18 +1105,6 @@
             document.getElementById('rev-tax').value = taxVal;
             updatePresetPills('rev', taxVal);
             calculateReverse();
-        }
-
-        function updateCsvModeBadge() {
-            const badge = document.getElementById('csv-mode-badge');
-            if (!badge) return;
-            if (activeTenderMode === 'Works') {
-                badge.textContent = 'CSV Mode: Works (BOQ)';
-                badge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap';
-            } else {
-                badge.textContent = 'CSV Mode: Goods (Price Schedule)';
-                badge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap';
-            }
         }
 
         function updatePresetPills(side, taxVal) {
@@ -1118,13 +1133,7 @@
             if (isNaN(taxPct) || taxPct < 0) taxPct = 0;
             if (taxPct >= 100) taxPct = 99.9;
 
-            if (Number(taxPct) === 20) {
-                activeTenderMode = 'Works';
-            } else if (Number(taxPct) === 15) {
-                activeTenderMode = 'Goods';
-            }
             updatePresetPills('fwd', taxPct);
-            updateCsvModeBadge();
 
             const totalBasic = basicUnit * qty;
             const profitAmt = totalBasic * (profitPct / 100);
@@ -1265,7 +1274,6 @@
             document.getElementById('meta-name-of-work').value = '';
             document.getElementById('meta-tender-ref').value = '';
             document.getElementById('meta-tender-id').value = '';
-            activeTenderMode = 'Goods';
 
             document.getElementById('rev-gross').value = 138.824;
             document.getElementById('rev-qty').value = 1;
@@ -1316,7 +1324,7 @@
 
             const category = Number(calc.taxPct) === 15
                 ? 'Goods'
-                : (Number(calc.taxPct) === 20 ? 'Works' : activeTenderMode);
+                : (Number(calc.taxPct) === 20 ? 'Works' : 'Custom');
 
             const nameInput = document.getElementById('fwd-item-name');
             const remarksInput = document.getElementById('fwd-item-remarks');
@@ -1647,7 +1655,7 @@
 
         // Escape a value safely for CSV format after encoding cleanup
         function csvEscape(val) {
-            const str = cleanSpecialChars(val ?? '');
+            const str = toCsvSafeAscii(val ?? '');
             if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
                 return `"${str.replace(/"/g, '""')}"`;
             }
@@ -1669,29 +1677,35 @@
             URL.revokeObjectURL(url);
         }
 
-        // Export Goods Technical Specification CSV (Form e-PG2-4) from current Schedule items
-        function exportTechSpecCSV() {
+        // Export Goods Technical Specification CSV (RFQ 3-col or OTM 4-col Form e-PG2-4)
+        function exportTechSpecCSV(method = 'RFQ') {
             if (scheduleItems.length === 0) {
                 showToast('Technical Spec CSV এক্সপোর্ট করার আগে তালিকায় অন্তত একটি আইটেম যোগ করুন।');
                 return;
             }
 
-            const headers = [
-                "Item No.",
-                "Name of Goods",
-                "Detailed Technical Specification and Standards required",
-                "Inspection and/or tests required and test place"
-            ];
+            const isOTM = method === 'OTM';
+            const testPlace = cleanSpecialChars(document.getElementById('ext-test-place')?.value || '').trim() || "DEE (Workshop) Office";
+
+            const headers = isOTM
+                ? [
+                    "Item No.",
+                    "Name of Goods",
+                    "Detailed Technical Specification and Standards required",
+                    "Inspection and/or tests required and test place"
+                ]
+                : [
+                    "Item no.",
+                    "Description of Items",
+                    "Required Technical Specification and Standards"
+                ];
 
             const rows = scheduleItems.map((item, idx) => {
                 const detailSpec = cleanSpecialChars(item.description || '').trim();
                 const goodsName = extractMainGoodsName(detailSpec) || detailSpec;
-                return [
-                    idx + 1,
-                    goodsName,
-                    detailSpec,
-                    "DEE (Workshop) Office"
-                ];
+                return isOTM
+                    ? [idx + 1, goodsName, detailSpec, testPlace]
+                    : [idx + 1, goodsName, detailSpec];
             });
 
             const csvLines = [
@@ -1700,12 +1714,12 @@
             ];
 
             const fileDate = new Date().toISOString().slice(0, 10);
-            triggerCsvDownload(csvLines, `eGP_Goods_ePG2_4_TechSpec_${fileDate}.csv`);
-            showToast('Goods (Technical Spec) CSV ডাউনলোড হয়েছে!');
+            triggerCsvDownload(csvLines, `eGP_TechSpec_${method}_${fileDate}.csv`);
+            showToast(`Goods Technical Spec (${method}) CSV ডাউনলোড হয়েছে!`);
         }
 
-        // Export e-GP Portal Ready CSV (Mode-aware: Goods Price Schedule vs Works BOQ)
-        function exportToCSV() {
+        // Export e-GP Portal Ready CSV (Explicit mode: 'Goods' -> Price Schedule CSV, 'Works' -> BOQ CSV)
+        function exportToCSV(mode = 'Goods') {
             if (scheduleItems.length === 0) {
                 showToast('CSV এক্সপোর্ট করার আগে তালিকায় অন্তত একটি আইটেম যোগ করুন।');
                 return;
@@ -1715,7 +1729,7 @@
             let rows = [];
             let filePrefix = '';
 
-            if (activeTenderMode === 'Works') {
+            if (mode === 'Works') {
                 headers = [
                     "Item no.",
                     "Group",
@@ -1765,13 +1779,13 @@
             const fileDate = new Date().toISOString().slice(0, 10);
             triggerCsvDownload(csvLines, `${filePrefix}_${fileDate}.csv`);
 
-            showToast(`${activeTenderMode === 'Works' ? 'Works (BOQ)' : 'Goods (Price Schedule)'} CSV ফাইল ডাউনলোড হয়েছে!`);
+            showToast(`${mode === 'Works' ? 'Works (BOQ)' : 'Goods (Price Schedule)'} CSV ফাইল ডাউনলোড হয়েছে!`);
         }
 
-        // Export Official Bangladesh Railway Cost Estimate Excel (.xlsx) configured for A4 Landscape printing
+        // Export Official Bangladesh Railway Cost Estimate (OCE) Excel (.xlsx) configured for A4 Landscape printing
         function exportToExcel() {
             if (scheduleItems.length === 0) {
-                showToast('এক্সেল এক্সপোর্ট করার আগে তালিকায় অন্তত একটি আইটেম যোগ করুন।');
+                showToast('OCE এক্সপোর্ট করার আগে তালিকায় অন্তত একটি আইটেম যোগ করুন।');
                 return;
             }
 
@@ -2214,12 +2228,12 @@
         // EXTERNAL ESTIMATE FILE (.XLS / .XLSX / .CSV) -> E-GP CSV CONVERTER
         // ============================================================
         let externalParsedItems = [];
-        let externalConverterMode = 'Goods'; // 'Goods' | 'TechSpec' | 'Works'
+        let externalConverterMode = 'Goods'; // 'Goods' | 'TechSpecRFQ' | 'TechSpecOTM' | 'Works'
         let externalUploadedFileName = '';
         let externalHadSlCorrection = false;
 
         function openExternalCsvModal() {
-            externalConverterMode = activeTenderMode === 'Works' ? 'Works' : 'Goods';
+            externalConverterMode = 'Goods';
             syncExternalModeUI();
             if (externalParsedItems.length > 0) {
                 renderExternalPreview();
@@ -2262,18 +2276,16 @@
         }
 
         function setExternalConverterMode(mode) {
-            if (mode === 'TechSpec') {
-                externalConverterMode = 'TechSpec';
-                activeTenderMode = 'Goods';
+            if (mode === 'TechSpecRFQ') {
+                externalConverterMode = 'TechSpecRFQ';
+            } else if (mode === 'TechSpecOTM') {
+                externalConverterMode = 'TechSpecOTM';
             } else if (mode === 'Works') {
                 externalConverterMode = 'Works';
-                activeTenderMode = 'Works';
             } else {
                 externalConverterMode = 'Goods';
-                activeTenderMode = 'Goods';
             }
             syncExternalModeUI();
-            updateCsvModeBadge();
             if (externalParsedItems.length > 0) {
                 renderExternalPreview();
             }
@@ -2281,40 +2293,52 @@
 
         function syncExternalModeUI() {
             const goodsBtn = document.getElementById('ext-mode-goods-btn');
-            const techBtn = document.getElementById('ext-mode-techspec-btn');
+            const techRfqBtn = document.getElementById('ext-mode-techspec-rfq-btn');
+            const techOtmBtn = document.getElementById('ext-mode-techspec-otm-btn');
             const worksBtn = document.getElementById('ext-mode-works-btn');
             const goodsOpts = document.getElementById('ext-goods-options');
             const techOpts = document.getElementById('ext-techspec-options');
             const badge = document.getElementById('ext-modal-mode-badge');
 
-            const inactiveBtnClass = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
+            const inactiveBtnClass = 'py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-white transition whitespace-nowrap';
 
             goodsBtn.className = externalConverterMode === 'Goods'
-                ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition'
+                ? 'py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-xs transition whitespace-nowrap'
                 : inactiveBtnClass;
 
-            techBtn.className = externalConverterMode === 'TechSpec'
-                ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-teal-600 text-white shadow-xs transition'
-                : inactiveBtnClass;
+            if (techRfqBtn) {
+                techRfqBtn.className = externalConverterMode === 'TechSpecRFQ'
+                    ? 'py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-teal-600 text-white shadow-xs transition whitespace-nowrap'
+                    : inactiveBtnClass;
+            }
+
+            if (techOtmBtn) {
+                techOtmBtn.className = externalConverterMode === 'TechSpecOTM'
+                    ? 'py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-cyan-700 text-white shadow-xs transition whitespace-nowrap'
+                    : inactiveBtnClass;
+            }
 
             worksBtn.className = externalConverterMode === 'Works'
-                ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition'
+                ? 'py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition whitespace-nowrap'
                 : inactiveBtnClass;
 
             goodsOpts.classList.toggle('hidden', externalConverterMode !== 'Goods');
             goodsOpts.classList.toggle('grid', externalConverterMode === 'Goods');
 
-            techOpts.classList.toggle('hidden', externalConverterMode !== 'TechSpec');
-            techOpts.classList.toggle('grid', externalConverterMode === 'TechSpec');
+            techOpts.classList.toggle('hidden', externalConverterMode !== 'TechSpecOTM');
+            techOpts.classList.toggle('grid', externalConverterMode === 'TechSpecOTM');
 
-            if (externalConverterMode === 'TechSpec') {
-                badge.textContent = 'Mode: Goods (Technical Spec)';
+            if (externalConverterMode === 'TechSpecRFQ') {
+                badge.textContent = 'Mode: Tech Spec (RFQ) CSV';
                 badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/30';
+            } else if (externalConverterMode === 'TechSpecOTM') {
+                badge.textContent = 'Mode: Tech Spec (OTM) CSV';
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/30';
             } else if (externalConverterMode === 'Works') {
-                badge.textContent = 'Mode: Works (BOQ)';
+                badge.textContent = 'Mode: BOQ CSV';
                 badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30';
             } else {
-                badge.textContent = 'Mode: Goods (Price Schedule)';
+                badge.textContent = 'Mode: Price Schedule CSV';
                 badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
             }
         }
@@ -2486,7 +2510,7 @@
                 ? '✓ মিসিং/অসংগত সিরিয়াল নম্বর 1, 2, 3... ক্রমে অটো-কারেকশন করা হয়েছে'
                 : '✓ সিরিয়াল নম্বর 1..' + externalParsedItems.length + ' ক্রমে সঠিক রয়েছে';
 
-            if (externalConverterMode === 'TechSpec') {
+            if (externalConverterMode === 'TechSpecRFQ' || externalConverterMode === 'TechSpecOTM') {
                 theadEl.innerHTML = `
                     <tr>
                         <th class="py-2 px-2.5 text-center w-14">Item No.</th>
@@ -2575,7 +2599,25 @@
             let rows = [];
             let filePrefix = '';
 
-            if (externalConverterMode === 'TechSpec') {
+            if (externalConverterMode === 'TechSpecRFQ') {
+                headers = [
+                    "Item no.",
+                    "Description of Items",
+                    "Required Technical Specification and Standards"
+                ];
+
+                rows = externalParsedItems.map((item, idx) => {
+                    const detailSpec = cleanSpecialChars(item.description || '').trim();
+                    const goodsName = cleanSpecialChars(item.goodsName || '').trim() || extractMainGoodsName(detailSpec) || detailSpec;
+                    return [
+                        idx + 1,
+                        goodsName,
+                        detailSpec
+                    ];
+                });
+
+                filePrefix = 'eGP_TechSpec_RFQ';
+            } else if (externalConverterMode === 'TechSpecOTM') {
                 const defaultTestPlace = cleanSpecialChars(document.getElementById('ext-test-place')?.value || '').trim() || "DEE (Workshop) Office";
 
                 headers = [
@@ -2597,7 +2639,7 @@
                     ];
                 });
 
-                filePrefix = 'eGP_Goods_ePG2_4_TechSpec';
+                filePrefix = 'eGP_TechSpec_OTM';
             } else if (externalConverterMode === 'Works') {
                 headers = [
                     "Item no.",
@@ -2652,9 +2694,11 @@
             const baseName = externalUploadedFileName ? `${filePrefix}_${externalUploadedFileName.slice(0, 35)}` : `${filePrefix}_${fileDate}`;
             triggerCsvDownload(csvLines, `${baseName}.csv`);
 
-            const modeLabel = externalConverterMode === 'TechSpec'
-                ? 'Goods (Technical Spec)'
-                : (externalConverterMode === 'Works' ? 'Works (BOQ)' : 'Goods (Price Schedule)');
+            const modeLabel = externalConverterMode === 'TechSpecRFQ'
+                ? 'Tech Spec (RFQ)'
+                : (externalConverterMode === 'TechSpecOTM'
+                    ? 'Tech Spec (OTM)'
+                    : (externalConverterMode === 'Works' ? 'Works (BOQ)' : 'Goods (Price Schedule)'));
             showToast(`${modeLabel} CSV ফাইল ডাউনলোড হয়েছে!`);
         }
 
