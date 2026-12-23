@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Official Cost Estimate and Gross Off Calculator V-1.32</title>
+    <title>Official Cost Estimate and Gross Off Calculator V-1.38</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- xlsx-js-style CDN for real MS Excel (.xlsx) generation with full Borders, Fonts, Alignment, WrapText & Page Setup -->
@@ -185,7 +185,7 @@
                             </h1>
                             <div class="mt-1.5 text-xs sm:text-sm text-indigo-200 leading-snug border-l-2 border-indigo-400 pl-2.5">
                                 <p class="font-semibold text-white">Prepared by: Md. Zahidur Rahman, B.Sc. in EEE</p>
-                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.32</span></p>
+                                <p class="text-slate-300">Bangladesh Railway <span class="mx-1.5 text-slate-500">•</span> <span class="inline-block bg-indigo-500/30 text-indigo-100 border border-indigo-400/30 px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold">V-1.38</span></p>
                             </div>
                         </div>
                     </div>
@@ -345,7 +345,7 @@
                                 </label>
                                 <div class="relative">
                                     <input type="number" id="fwd-tax" value="15" min="0" max="99.9" step="any"
-                                        oninput="calculateForward()"
+                                        oninput="handleFwdTaxInput()"
                                         class="no-wheel w-full pl-3 pr-7 py-2 text-sm font-bold text-rose-700 bg-rose-50/60 border border-rose-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
                                     <span class="absolute inset-y-0 right-2.5 flex items-center text-rose-400 text-xs font-bold pointer-events-none">%</span>
                                 </div>
@@ -622,7 +622,8 @@
             <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-2.5">
                 <!-- 1. Item Name Box (Multi-line wrap + vertical drag resize) -->
                 <textarea rows="2" id="fwd-item-name" placeholder="Item Name / আইটেমের নাম"
-                    title="বড় লেখা পেস্ট করলে একাধিক লাইনে দেখা যাবে; নিচের প্রান্ত ড্র্যাগ করে উচ্চতা বাড়াতে পারবেন"
+                    oninput="autoResizeTextarea(this, 2)"
+                    title="লেখার পরিমাণ অনুযায়ী অটো এক্সপ্যান্ড হবে; নিচের প্রান্ত ড্র্যাগ করে বড় বা ছোট করতে পারবেন"
                     class="flex-grow min-w-0 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali leading-snug resize-y"></textarea>
 
                 <!-- 2. Quantity Box (Synced 2-Way with Forward Calculator Quantity) -->
@@ -723,10 +724,7 @@
                 </div>
 
                 <!-- Single-row action bar -->
-                <div class="flex flex-nowrap items-center justify-end gap-1.5 w-full overflow-x-auto pb-0.5 no-print">
-                    <button type="button" onclick="clearSchedule()" id="clear-schedule-btn" class="hidden whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition shrink-0">
-                        Clear All
-                    </button>
+                <div class="flex flex-nowrap items-center justify-end gap-1.5 w-full overflow-x-auto overflow-y-visible pt-7 pb-0.5 no-print">
                     <button type="button" onclick="openExternalCsvModal()" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0 font-bengali" title="এক্সটার্নাল Estimate Excel/CSV ফাইল আপলোড করে সরাসরি CSV তৈরি করুন">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
@@ -763,12 +761,17 @@
                         </svg>
                         Export to OCE
                     </button>
-                    <button type="button" onclick="printEstimate()" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0">
-                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                        </svg>
-                        Print Estimate Sheet
-                    </button>
+                    <div class="relative inline-flex items-center shrink-0">
+                        <button type="button" onclick="clearSchedule()" id="clear-schedule-btn" class="hidden absolute bottom-full right-0 mb-1 whitespace-nowrap inline-flex items-center justify-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition">
+                            Clear All
+                        </button>
+                        <button type="button" onclick="printEstimate()" class="whitespace-nowrap inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold rounded-xl shadow-sm transition active:scale-95">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                            </svg>
+                            Print Estimate Sheet
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -953,6 +956,43 @@
         </div>
     </div>
 
+    <!-- Clear All Confirmation Modal -->
+    <div id="clear-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print" onclick="if(event.target === this) closeClearConfirmModal()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+            <div class="px-5 py-4 bg-rose-700 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-1.5 bg-white/15 rounded-lg">
+                        <svg class="w-5 h-5 text-rose-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-bold font-bengali">তালিকা মুছে ফেলার নিশ্চিতকরণ</h3>
+                </div>
+                <button type="button" onclick="closeClearConfirmModal()" class="p-1 rounded-lg text-rose-100 hover:text-white hover:bg-rose-800 transition" title="বন্ধ করুন">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-2.5">
+                <p class="text-sm font-semibold text-slate-900 font-bengali">
+                    আপনি কি সত্যিই প্রাক্কলিত আইটেম তালিকার সব আইটেম মুছে ফেলতে চান?
+                </p>
+                <p class="text-xs text-slate-600 font-bengali leading-relaxed">
+                    নিশ্চিত করলে ব্রাউজারের লোকাল অটো-সেভ (<code>localStorage</code>) থেকেও তালিকাটি স্থায়ীভাবে মুছে যাবে। আপনি চাইলে আগে CSV বা OCE Excel এক্সপোর্ট করে ব্যাকআপ রাখতে পারেন।
+                </p>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeClearConfirmModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition font-bengali">
+                    না, থাক
+                </button>
+                <button type="button" onclick="confirmClearSchedule()" class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition active:scale-95 font-bengali">
+                    হ্যাঁ, সব মুছুন
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer with Engineering Credit -->
     <footer class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 lg:px-8 mt-auto print-footer-block">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
@@ -960,16 +1000,176 @@
                 সরকারি ক্রয় প্রাক্কলন (Official Cost Estimate) • Gross-Up &amp; Gross-Off Calculation Tool
             </p>
             <p class="font-semibold text-slate-700">
-                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.32</span>
+                Prepared by: Md. Zahidur Rahman, B.Sc. in EEE, Bangladesh Railway <span class="mx-1.5 text-slate-400">•</span> <span class="font-mono">V-1.38</span>
             </p>
         </div>
     </footer>
 
     <!-- Application Logic -->
     <script>
+        // Auto-expand textarea vertically while respecting manual mouse drag resize (up & down)
+        function autoResizeTextarea(el, minRows = 2, force = false) {
+            if (!el) return;
+            if (el.dataset.userResized === '1' && !force) return;
+            const computed = window.getComputedStyle(el);
+            const lineHeight = parseFloat(computed.lineHeight) || 18;
+            const paddingY = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0);
+            const borderY = (parseFloat(computed.borderTopWidth) || 0) + (parseFloat(computed.borderBottomWidth) || 0);
+            const minHeight = lineHeight * minRows + paddingY + borderY;
+            const prevHeight = parseFloat(el.style.height) || 0;
+            el.style.height = 'auto';
+            const needed = Math.max(minHeight, el.scrollHeight + borderY);
+            const finalHeight = (!force && prevHeight > needed) ? prevHeight : needed;
+            el.style.height = `${finalHeight}px`;
+            el.style.overflowY = 'auto';
+        }
+
+        function bindManualTextareaResize() {
+            document.querySelectorAll('textarea').forEach(ta => {
+                if (ta.dataset.resizeBound) return;
+                ta.dataset.resizeBound = '1';
+                let startHeight = 0;
+                ta.addEventListener('pointerdown', () => {
+                    startHeight = ta.getBoundingClientRect().height;
+                });
+                ta.addEventListener('pointerup', () => {
+                    const endHeight = ta.getBoundingClientRect().height;
+                    if (Math.abs(endHeight - startHeight) > 3) {
+                        ta.dataset.userResized = '1';
+                        ta.style.height = `${endHeight}px`;
+                    }
+                });
+            });
+        }
+
         // Application State
         let decimalPlaces = 3;
         let scheduleItems = [];
+
+        // LocalStorage Auto-Save & Restore (works on file:// desktop path and deployed origins)
+        const STORAGE_KEY_V134 = 'OCE_V138_AUTOSAVE_STATE_V1';
+
+        function saveStateToStorage() {
+            try {
+                const payload = {
+                    version: 'V-1.38',
+                    savedAt: new Date().toISOString(),
+                    decimalPlaces,
+                    scheduleItems,
+                    inputs: {
+                        fwdBasic: document.getElementById('fwd-basic')?.value ?? '100',
+                        fwdQty: document.getElementById('fwd-qty')?.value ?? '1',
+                        barQty: document.getElementById('bar-qty')?.value ?? '1',
+                        fwdProfit: document.getElementById('fwd-profit')?.value ?? '10',
+                        fwdOverhead: document.getElementById('fwd-overhead')?.value ?? '8',
+                        fwdTax: document.getElementById('fwd-tax')?.value ?? '15',
+                        fwdUnitSelect: document.getElementById('fwd-item-unit')?.value ?? 'Nos.',
+                        fwdCustomUnit: document.getElementById('fwd-custom-unit')?.value ?? '',
+                        fwdRemarks: document.getElementById('fwd-item-remarks')?.value ?? '',
+                        metaNameOfWork: document.getElementById('meta-name-of-work')?.value ?? '',
+                        metaTenderRef: document.getElementById('meta-tender-ref')?.value ?? '',
+                        metaTenderId: document.getElementById('meta-tender-id')?.value ?? '',
+                        revGross: document.getElementById('rev-gross')?.value ?? '138.824',
+                        revQty: document.getElementById('rev-qty')?.value ?? '1',
+                        revProfit: document.getElementById('rev-profit')?.value ?? '10',
+                        revOverhead: document.getElementById('rev-overhead')?.value ?? '8',
+                        revTax: document.getElementById('rev-tax')?.value ?? '15',
+                        extPointCompletion: document.getElementById('ext-point-completion')?.value ?? 'DEE (Workshop) Office',
+                        extCompletionDays: document.getElementById('ext-completion-days')?.value ?? '120',
+                        extTestPlace: document.getElementById('ext-test-place')?.value ?? 'DEE (Workshop) Office'
+                    }
+                };
+                localStorage.setItem(STORAGE_KEY_V134, JSON.stringify(payload));
+            } catch (e) {
+                // Ignore storage quota or private mode errors
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_V134);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return false;
+
+                if (data.decimalPlaces === 2 || data.decimalPlaces === 3) {
+                    decimalPlaces = data.decimalPlaces;
+                }
+
+                if (Array.isArray(data.scheduleItems)) {
+                    scheduleItems = data.scheduleItems;
+                }
+
+                const inp = data.inputs || {};
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && val !== undefined && val !== null) el.value = val;
+                };
+
+                setVal('fwd-basic', inp.fwdBasic);
+                setVal('fwd-qty', inp.fwdQty);
+                setVal('bar-qty', inp.barQty);
+                setVal('fwd-profit', inp.fwdProfit);
+                setVal('fwd-overhead', inp.fwdOverhead);
+                setVal('fwd-tax', inp.fwdTax);
+                setVal('fwd-item-remarks', inp.fwdRemarks);
+                setVal('meta-name-of-work', inp.metaNameOfWork);
+                setVal('meta-tender-ref', inp.metaTenderRef);
+                setVal('meta-tender-id', inp.metaTenderId);
+                setVal('rev-gross', inp.revGross);
+                setVal('rev-qty', inp.revQty);
+                setVal('rev-profit', inp.revProfit);
+                setVal('rev-overhead', inp.revOverhead);
+                setVal('rev-tax', inp.revTax);
+                setVal('ext-point-completion', inp.extPointCompletion);
+                setVal('ext-completion-days', inp.extCompletionDays);
+                setVal('ext-test-place', inp.extTestPlace);
+
+                const unitSelect = document.getElementById('fwd-item-unit');
+                const customWrapper = document.getElementById('custom-unit-wrapper');
+                const customInput = document.getElementById('fwd-custom-unit');
+                if (unitSelect && customWrapper && customInput) {
+                    if (inp.fwdUnitSelect === 'Others') {
+                        unitSelect.value = 'Others';
+                        unitSelect.classList.add('hidden');
+                        customWrapper.classList.remove('hidden');
+                        customInput.value = inp.fwdCustomUnit || '';
+                    } else {
+                        unitSelect.value = inp.fwdUnitSelect || 'Nos.';
+                        unitSelect.classList.remove('hidden');
+                        customWrapper.classList.add('hidden');
+                        customInput.value = '';
+                    }
+                }
+
+                return scheduleItems.length > 0;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function openClearConfirmModal() {
+            const modal = document.getElementById('clear-confirm-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClearConfirmModal() {
+            const modal = document.getElementById('clear-confirm-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmClearSchedule() {
+            scheduleItems = [];
+            renderSchedule();
+            saveStateToStorage();
+            closeClearConfirmModal();
+            showToast('প্রাক্কলন তালিকা মুছে ফেলা হয়েছে।');
+        }
+
 
         // Repair stray encoding artifacts (mojibake like Âµ -> µ, Â° -> °, Â± -> ±, smart quotes, dashes) and collapse embedded line breaks
         function cleanSpecialChars(str) {
@@ -1091,6 +1291,7 @@
             }
             calculateAll();
             renderSchedule();
+            saveStateToStorage();
         }
 
         // Quick VAT+AIT presets on Left Card (Card-only; does not affect bottom CSV export buttons)
@@ -1098,6 +1299,7 @@
             document.getElementById('fwd-tax').value = taxVal;
             updatePresetPills('fwd', taxVal);
             calculateForward();
+            syncScheduleTaxWithGlobal(taxVal, true);
         }
 
         // Quick VAT+AIT presets on Right Card
@@ -1282,6 +1484,7 @@
             document.getElementById('rev-tax').value = 15;
 
             calculateAll();
+            saveStateToStorage();
             showToast('ডিফল্ট মান রিসেট করা হয়েছে।');
         }
 
@@ -1349,16 +1552,126 @@
                 effectiveMarkupPct: calc.effectiveMarkupPct,
                 taxPct: calc.taxPct,
                 taxAmount: calc.taxAmount,
-                grossEstimate: calc.grossEstimate
+                grossEstimate: calc.grossEstimate,
+                taxLocked: false
             });
 
             nameInput.value = '';
+            delete nameInput.dataset.userResized;
+            autoResizeTextarea(nameInput, 2, true);
             renderSchedule();
+            saveStateToStorage();
             showToast(`"${description}" প্রাক্কলন তালিকায় যুক্ত হয়েছে।`);
         }
 
         // Predefined measurement units list
         const STANDARD_UNITS = ['ft', 'kg', 'lb', 'lbs', 'Liter', 'Meter', 'No', 'Nos.', 'Pair', 'Set', 'Sqr Meter', 'yd'];
+
+        function getCategoryFromTaxPct(taxPct) {
+            const val = Number(taxPct);
+            if (val === 15) return 'Goods';
+            if (val === 20) return 'Works';
+            return 'Custom';
+        }
+
+        function handleFwdTaxInput() {
+            const calc = calculateForward();
+            syncScheduleTaxWithGlobal(calc.taxPct, false);
+        }
+
+        function syncScheduleTaxWithGlobal(newTaxPct, notifyIfChanged) {
+            if (!Array.isArray(scheduleItems) || scheduleItems.length === 0) return;
+            let parsedTax = parseFloat(newTaxPct);
+            if (isNaN(parsedTax) || parsedTax < 0) parsedTax = 0;
+            if (parsedTax >= 100) parsedTax = 99.9;
+
+            let updatedCount = 0;
+            scheduleItems.forEach(item => {
+                if (item.taxLocked) return;
+                const oldTax = Number(item.taxPct);
+                const oldCat = item.category;
+                const newCat = getCategoryFromTaxPct(parsedTax);
+                if (oldTax !== parsedTax || oldCat !== newCat) {
+                    item.taxPct = parsedTax;
+                    item.category = newCat;
+                    updatedCount++;
+                }
+            });
+
+            if (updatedCount > 0) {
+                scheduleItems.forEach(item => {
+                    const profitAmt = item.totalBasic * (item.profitPct / 100);
+                    const overheadAmt = item.totalBasic * (item.overheadPct / 100);
+                    item.netReceivable = item.totalBasic + profitAmt + overheadAmt;
+                    const retentionFactor = 1 - (item.taxPct / 100);
+                    item.grossEstimate = retentionFactor > 0 ? (item.netReceivable / retentionFactor) : item.netReceivable;
+                    item.taxAmount = item.grossEstimate - item.netReceivable;
+                    const netFactor = 1 + (item.profitPct / 100) + (item.overheadPct / 100);
+                    const grossFactor = retentionFactor > 0 ? (netFactor / retentionFactor) : netFactor;
+                    item.effectiveMarkupPct = (grossFactor - 1) * 100;
+                });
+                renderSchedule();
+                saveStateToStorage();
+                if (notifyIfChanged) {
+                    showToast(`আন-লকড ${updatedCount}টি আইটেমের VAT+AIT (${parsedTax}%) আপডেট হয়েছে।`);
+                }
+            }
+        }
+
+        function updateScheduleItemTaxPct(id, newTaxRaw) {
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            let parsedTax = parseFloat(newTaxRaw);
+            if (isNaN(parsedTax)) return;
+            if (parsedTax < 0) parsedTax = 0;
+            if (parsedTax >= 100) parsedTax = 99.9;
+
+            const item = scheduleItems[idx];
+            item.taxPct = parsedTax;
+            item.category = getCategoryFromTaxPct(parsedTax);
+            item.taxLocked = true;
+
+            const profitAmt = item.totalBasic * (item.profitPct / 100);
+            const overheadAmt = item.totalBasic * (item.overheadPct / 100);
+            item.netReceivable = item.totalBasic + profitAmt + overheadAmt;
+            const retentionFactor = 1 - (item.taxPct / 100);
+            item.grossEstimate = retentionFactor > 0 ? (item.netReceivable / retentionFactor) : item.netReceivable;
+            item.taxAmount = item.grossEstimate - item.netReceivable;
+            const netFactor = 1 + (item.profitPct / 100) + (item.overheadPct / 100);
+            const grossFactor = retentionFactor > 0 ? (netFactor / retentionFactor) : netFactor;
+            item.effectiveMarkupPct = (grossFactor - 1) * 100;
+
+            renderSchedule();
+            saveStateToStorage();
+        }
+
+        function unlockScheduleItemTax(id) {
+            const idx = scheduleItems.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            const globalTaxRaw = parseFloat(document.getElementById('fwd-tax')?.value);
+            let globalTax = isNaN(globalTaxRaw) ? 15 : globalTaxRaw;
+            if (globalTax < 0) globalTax = 0;
+            if (globalTax >= 100) globalTax = 99.9;
+
+            const item = scheduleItems[idx];
+            item.taxLocked = false;
+            item.taxPct = globalTax;
+            item.category = getCategoryFromTaxPct(globalTax);
+
+            const profitAmt = item.totalBasic * (item.profitPct / 100);
+            const overheadAmt = item.totalBasic * (item.overheadPct / 100);
+            item.netReceivable = item.totalBasic + profitAmt + overheadAmt;
+            const retentionFactor = 1 - (item.taxPct / 100);
+            item.grossEstimate = retentionFactor > 0 ? (item.netReceivable / retentionFactor) : item.netReceivable;
+            item.taxAmount = item.grossEstimate - item.netReceivable;
+            const netFactor = 1 + (item.profitPct / 100) + (item.overheadPct / 100);
+            const grossFactor = retentionFactor > 0 ? (netFactor / retentionFactor) : netFactor;
+            item.effectiveMarkupPct = (grossFactor - 1) * 100;
+
+            renderSchedule();
+            saveStateToStorage();
+            showToast(`আইটেম #${idx + 1} গ্লোবাল ${globalTax}% এর সাথে পুনরায় সিঙ্ক হয়েছে।`);
+        }
 
         // Helper to recalculate row financials from basicUnit & qty
         function recalcScheduleItemRow(item, skipField) {
@@ -1384,6 +1697,7 @@
                 rowEl.querySelector('.cell-gross').textContent = fmt(item.grossEstimate);
             }
             updateScheduleTotals();
+            saveStateToStorage();
         }
 
         // Update Item Description directly inside the Schedule Table
@@ -1394,6 +1708,7 @@
             const trimmed = cleanSpecialChars(newDesc).trim();
             const finalDesc = trimmed || `Estimate Item #${idx + 1}`;
             scheduleItems[idx].description = finalDesc;
+            saveStateToStorage();
 
             const rowEl = document.getElementById(`sched-row-${id}`);
             if (rowEl) {
@@ -1452,6 +1767,7 @@
                 scheduleItems[idx].unit = selectedVal;
                 if (printEl) printEl.textContent = selectedVal;
             }
+            saveStateToStorage();
         }
 
         // Update custom Unit text directly inside the Schedule Table
@@ -1462,6 +1778,7 @@
             const trimmed = cleanSpecialChars(customText).trim();
             const finalUnit = trimmed || 'Nos.';
             scheduleItems[idx].unit = finalUnit;
+            saveStateToStorage();
 
             const rowEl = document.getElementById(`sched-row-${id}`);
             if (rowEl) {
@@ -1491,6 +1808,7 @@
                 }
                 if (printEl) printEl.textContent = 'Nos.';
             }
+            saveStateToStorage();
         }
 
         // Recalculate and update the Grand Total row in-place
@@ -1522,13 +1840,13 @@
         function removeScheduleItem(id) {
             scheduleItems = scheduleItems.filter(item => item.id !== id);
             renderSchedule();
+            saveStateToStorage();
         }
 
-        // Clear all BOQ items
+        // Clear all BOQ items (with confirmation modal)
         function clearSchedule() {
-            scheduleItems = [];
-            renderSchedule();
-            showToast('প্রাক্কলন তালিকা মুছে ফেলা হয়েছে।');
+            if (scheduleItems.length === 0) return;
+            openClearConfirmModal();
         }
 
         // Render Multi-Item Estimate Schedule Table
@@ -1541,13 +1859,16 @@
             if (scheduleItems.length === 0) {
                 emptyState.classList.remove('hidden');
                 tableWrapper.classList.add('hidden');
-                clearBtn.classList.add('hidden');
+                if (clearBtn) clearBtn.style.display = 'none';
                 return;
             }
 
             emptyState.classList.add('hidden');
             tableWrapper.classList.remove('hidden');
-            clearBtn.classList.remove('hidden');
+            if (clearBtn) {
+                clearBtn.classList.remove('hidden');
+                clearBtn.style.display = 'inline-flex';
+            }
 
             let sumBasic = 0;
             let sumNet = 0;
@@ -1576,17 +1897,29 @@
                     <tr id="sched-row-${item.id}" class="hover:bg-slate-50/90 transition">
                         <td class="py-2.5 px-2 text-center font-semibold text-slate-600">${idx + 1}</td>
                         <td class="py-2 px-2 font-medium text-slate-900 font-bengali desc-col min-w-[175px]">
-                            <textarea rows="2"
-                                oninput="updateScheduleItemDesc(${item.id}, this.value)"
-                                onblur="if(!this.value.trim()){ this.value = scheduleItems[${idx}]?.description || ''; }"
-                                title="আইটেমের বিবরণ সরাসরি পরিবর্তন করুন"
+                            <textarea rows="2" data-sched-desc="1"
+                                oninput="autoResizeTextarea(this, 2); updateScheduleItemDesc(${item.id}, this.value)"
+                                onblur="if(!this.value.trim()){ this.value = scheduleItems[${idx}]?.description || ''; autoResizeTextarea(this, 2); }"
+                                title="লেখার পরিমাণ অনুযায়ী অটো এক্সপ্যান্ড হবে; ড্র্যাগ করে বড় বা ছোট করতে পারবেন"
                                 class="no-print w-full min-w-[165px] px-2 py-1 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bengali leading-snug resize-y">${escapeHtml(item.description)}</textarea>
                             <span class="hidden print-only-inline cell-desc-print">${escapeHtml(item.description)}</span>
                         </td>
-                        <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
-                            <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded border ${badgeClass}">
-                                ${item.category} (${item.taxPct}%)
-                            </span>
+                        <td class="py-2 px-1.5 text-center whitespace-nowrap">
+                            <div class="no-print flex flex-col items-center gap-1">
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold rounded border ${badgeClass}">
+                                    <span>${item.category}</span>
+                                    ${item.taxLocked ? '<span title="ম্যানুয়ালি লক করা আছে">🔒</span>' : ''}
+                                </span>
+                                <div class="inline-flex items-center gap-0.5">
+                                    <input type="number" value="${item.taxPct}" min="0" max="99.9" step="any"
+                                        onchange="updateScheduleItemTaxPct(${item.id}, this.value)"
+                                        title="এই আইটেমের VAT+AIT (%) কাস্টমাইজ করুন (পরিবর্তন করলে লক হবে)"
+                                        class="no-wheel w-14 px-1 py-0.5 text-[11px] font-mono font-bold text-center text-rose-700 bg-rose-50/70 border border-rose-300 rounded focus:bg-white focus:outline-none focus:ring-1 focus:ring-rose-500">
+                                    <span class="text-[10px] font-bold text-slate-500">%</span>
+                                    ${item.taxLocked ? `<button type="button" onclick="unlockScheduleItemTax(${item.id})" title="লক খুলে গ্লোবাল % এর সাথে সিঙ্ক করুন" class="ml-0.5 px-1 py-0.5 text-[10px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded transition">↺</button>` : ''}
+                                </div>
+                            </div>
+                            <span class="hidden print-only-inline text-[10px] font-bold">${item.category} (${item.taxPct}%)</span>
                         </td>
                         <td class="py-2 px-1.5 text-right font-mono text-slate-700">
                             <input type="number" value="${Number(item.basicUnit.toFixed(decimalPlaces))}" min="0" step="any"
@@ -1621,7 +1954,7 @@
                         </td>
                         <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-800 whitespace-nowrap cell-basic-display">${fmt(item.totalBasic)}</td>
                         <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-800 whitespace-nowrap cell-net">${fmt(item.netReceivable)}</td>
-                        <td class="py-2.5 px-1.5 text-right font-mono text-[11px] font-semibold text-slate-600 whitespace-nowrap">+${fmt(item.effectiveMarkupPct)}%</td>
+                        <td class="py-2.5 px-1.5 text-right font-mono text-[11px] font-semibold text-slate-600 whitespace-nowrap cell-markup">+${fmt(item.effectiveMarkupPct)}%</td>
                         <td class="py-2.5 px-2 text-right font-mono text-rose-600 whitespace-nowrap cell-tax">${fmt(item.taxAmount)}</td>
                         <td class="py-2.5 px-2.5 text-right font-mono font-bold text-slate-900 bg-slate-50 whitespace-nowrap cell-gross">${fmt(item.grossEstimate)}</td>
                         <td class="py-2.5 px-2 text-slate-700 font-bengali max-w-[110px] break-words">${escapeHtml(item.remarks || '')}</td>
@@ -1650,6 +1983,8 @@
             `;
 
             tbody.innerHTML = rowsHtml + grandTotalRowHtml;
+            tbody.querySelectorAll('textarea[data-sched-desc="1"]').forEach(ta => autoResizeTextarea(ta, 2));
+            bindManualTextareaResize();
             disableScrollOnNumberInputs();
         }
 
@@ -2705,7 +3040,20 @@
         // Initialize on page load
         window.addEventListener('DOMContentLoaded', () => {
             disableScrollOnNumberInputs();
+            const restored = loadStateFromStorage();
+            setDecimalPlaces(decimalPlaces);
             calculateAll();
+            renderSchedule();
+            autoResizeTextarea(document.getElementById('fwd-item-name'), 2);
+            bindManualTextareaResize();
+            document.querySelectorAll('input, textarea, select').forEach(el => {
+                if (el.type === 'file') return;
+                el.addEventListener('input', saveStateToStorage);
+                el.addEventListener('change', saveStateToStorage);
+            });
+            if (restored) {
+                showToast('আগের সংরক্ষিত প্রাক্কলন তালিকা রিস্টোর করা হয়েছে।');
+            }
         });
     </script>
 </body>
